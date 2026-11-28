@@ -474,4 +474,39 @@ class DossierTest extends TestCase
     {
         $this->app()->getContainer()->make(\Flarum\Settings\SettingsRepositoryInterface::class)->set($key, $value);
     }
+
+    #[Test]
+    public function a_month_is_kept_as_the_day_it_starts_and_old_months_read_as_the_first(): void
+    {
+        // From the plain month field: "YYYY-MM" means the 1st.
+        $this->assertSame(201, $this->add('timeline', ['kind' => 'education', 'title' => 'Plain months', 'start' => '2019-09', 'end' => '2023-06'])->getStatusCode());
+        // Astrolabe's Persian Azar 1405 starts on 22 November 2026: a month need not start on the 1st.
+        $this->assertSame(201, $this->add('timeline', ['kind' => 'education', 'title' => 'Azar course', 'start' => '2026-11-22', 'ongoing' => true])->getStatusCode());
+        $this->assertSame(201, $this->add('certificates', ['title' => 'Azar certificate', 'issued' => '2026-11-22'])->getStatusCode());
+
+        // Saved before 1.6 as "YYYY-MM": written straight to the table, read as the 1st.
+        $this->database()->table('dossier_entries')->insert([
+            'user_id' => self::OWNER, 'section' => 'timeline', 'position' => 9, 'updated_at' => \Carbon\Carbon::now(),
+            'data' => json_encode(['kind' => 'work', 'title' => 'Old entry', 'organization' => null, 'location' => null, 'start' => '2015-03', 'end' => '2018-07', 'description' => null]),
+        ]);
+
+        // A guest reads them all as days.
+        $timeline = array_column($this->dossier(null)['timeline'], null, 'title');
+        $this->assertSame(['2019-09-01', '2023-06-01'], [$timeline['Plain months']['start'], $timeline['Plain months']['end']]);
+        $this->assertSame(['2026-11-22', null], [$timeline['Azar course']['start'], $timeline['Azar course']['end']]);
+        $this->assertSame(['2015-03-01', '2018-07-01'], [$timeline['Old entry']['start'], $timeline['Old entry']['end']]);
+        $this->assertSame('2026-11-22', array_column($this->dossier(null)['certificates'], 'issued', 'title')['Azar certificate']);
+
+        // Saving the start date read back keeps it (the Persian month's round trip).
+        $id = $timeline['Azar course']['id'];
+        $this->assertSame(200, $this->call('PATCH', "/api/dossiers/3/entries/$id", self::OWNER, ['kind' => 'education', 'title' => 'Azar course', 'start' => '2026-11-22', 'end' => '2026-12-22'])->getStatusCode());
+        $saved = array_column($this->dossier(null)['timeline'], null, 'title')['Azar course'];
+        $this->assertSame(['2026-11-22', '2026-12-22'], [$saved['start'], $saved['end']]);
+
+        // Not a real day, out of range, or the end before the start: refused.
+        $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '2026-02-30', 'ongoing' => true])->getStatusCode());
+        $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '1899-12-01', 'ongoing' => true])->getStatusCode());
+        $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '2026-11-22', 'end' => '2026-10-23'])->getStatusCode());
+        $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '2026-11-22T00:00', 'ongoing' => true])->getStatusCode());
+    }
 }

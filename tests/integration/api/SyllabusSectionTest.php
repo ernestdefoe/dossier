@@ -88,7 +88,7 @@ class SyllabusSectionTest extends TestCase
             $this->assertTrue($course['syllabus']);
             $this->assertSame('syllabus-aaa111', $course['id']);
             $this->assertSame('Test Forum', $course['issuer']);
-            $this->assertSame('2026-11', $course['issued']);
+            $this->assertSame('2026-11-01', $course['issued']);
             $this->assertStringEndsWith('/certificates/aaa111', $course['url']);
             $this->assertArrayNotHasKey('hidden', $course);
         }

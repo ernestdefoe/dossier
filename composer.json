@@ -48,7 +48,8 @@
         "ernestdefoe/projects": "Shows the member's projects on their dossier.",
         "ernestdefoe/anthology": "Shows the series a writer has published on their dossier.",
         "ernestdefoe/garage": "Shows the builds a member has finished on their dossier.",
-        "ernestdefoe/syllabus": "Shows the member's Syllabus certificates on their dossier and marks the skills their courses earned as verified."
+        "ernestdefoe/syllabus": "Shows the member's Syllabus certificates on their dossier and marks the skills their courses earned as verified.",
+        "ernestdefoe/astrolabe": "Shows the dossier's months (timeline, certificates) in the forum's calendar, such as Persian or Hijri."
     },
     "autoload": {
         "psr-4": {
@@ -73,7 +74,8 @@
                 "ernestdefoe/projects",
                 "ernestdefoe/anthology",
                 "ernestdefoe/garage",
-                "ernestdefoe/syllabus"
+                "ernestdefoe/syllabus",
+                "ernestdefoe/astrolabe"
             ]
         }
     },

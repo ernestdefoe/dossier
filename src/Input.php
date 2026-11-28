@@ -255,19 +255,24 @@ class Input
         return $tags ?: null;
     }
 
-    /** "YYYY-MM", within a sensible range. */
+    /**
+     * The first day of a month, "YYYY-MM-DD", within a sensible range. A month
+     * in another calendar (Astrolabe's Persian Azar starts on 22 November)
+     * doesn't start on the 1st, so the day is kept; "YYYY-MM" from the plain
+     * month field means the 1st.
+     */
     private function month(mixed $value, string $field): ?string
     {
         if ($value === null || $value === '') {
             return null;
         }
 
-        if (! is_string($value) || ! preg_match('/^(\d{4})-(\d{2})$/', $value, $m)
-            || (int) $m[2] < 1 || (int) $m[2] > 12 || (int) $m[1] < 1900 || (int) $m[1] > (int) date('Y') + 10) {
+        if (! is_string($value) || ! preg_match('/^(\d{4})-(\d{2})(?:-(\d{2}))?$/', $value, $m)
+            || ! checkdate((int) $m[2], (int) ($m[3] ?? 1), (int) $m[1]) || (int) $m[1] < 1900 || (int) $m[1] > (int) date('Y') + 10) {
             $this->fail($field, 'invalid_month');
         }
 
-        return $value;
+        return sprintf('%s-%s-%02d', $m[1], $m[2], (int) ($m[3] ?? 1));
     }
 
     private function percent(mixed $value, string $field, bool $optional): ?int

@@ -120,7 +120,9 @@ class Presenter
     /** @return array<string, mixed> */
     private function timeline(Entry $entry): array
     {
-        return ['id' => $entry->id] + $entry->data + ['end' => null, 'description' => null];
+        $data = ['start' => self::day($entry->data['start'] ?? null), 'end' => self::day($entry->data['end'] ?? null)] + $entry->data;
+
+        return ['id' => $entry->id] + $data + ['description' => null];
     }
 
     /**
@@ -184,7 +186,7 @@ class Presenter
             return null;
         }
 
-        $own = $entries->map(fn (Entry $e) => ['id' => $e->id] + $e->data + [
+        $own = $entries->map(fn (Entry $e) => ['id' => $e->id, 'issued' => self::day($e->data['issued'] ?? null)] + $e->data + [
             'url' => Url::safe($e->data['url'] ?? null),
             'image' => $this->images->url($e->image),
             'thumb' => $this->images->url($e->image, true),
@@ -203,7 +205,8 @@ class Presenter
                 'code' => $certificate['code'],
                 'title' => $certificate['courseTitle'],
                 'issuer' => $certificate['issuer'] ?: null,
-                'issued' => substr((string) $certificate['issuedAt'], 0, 7),
+                // The day it was issued: shown as its month, in the forum's calendar.
+                'issued' => substr((string) $certificate['issuedAt'], 0, 10),
                 'url' => Url::safe($certificate['verifyUrl'] ?? null),
                 'image' => null,
                 'thumb' => null,
@@ -297,4 +300,12 @@ class Presenter
         return $links;
     }
 
+    /**
+     * A month as the first day of it. Saved before 1.6 as "YYYY-MM" (Gregorian
+     * only): read as the 1st, so old entries need no migration.
+     */
+    private static function day(?string $month): ?string
+    {
+        return $month !== null && strlen($month) === 7 ? "$month-01" : $month;
+    }
 }

@@ -1,11 +1,16 @@
 import selectBox from '../../common/selectBox';
 import Component from 'flarum/common/Component';
 import { t } from '../util';
+import { calendar, monthStart } from '../calendar';
 
 /**
  * A month and a year ("2022-05"): a month list and a year box. Works the same
  * in every browser, where <input type="month"> is a text box in Safari and
  * Firefox on the desktop.
+ *
+ * With Astrolabe showing another calendar, a date field instead (Astrolabe
+ * turns it into its own picker): any day picked stands for its month, saved
+ * as the day that month starts in that calendar.
  */
 export default class MonthField extends Component {
   oninit(vnode) {
@@ -15,6 +20,22 @@ export default class MonthField extends Component {
   }
 
   view() {
+    if (calendar()) {
+      const value = this.attrs.value ? (String(this.attrs.value).length === 7 ? `${this.attrs.value}-01` : this.attrs.value) : '';
+
+      return (
+        <input
+          className="FormControl DossierMonth-date"
+          type="date"
+          id={this.attrs.id}
+          name={this.attrs.name}
+          value={value}
+          disabled={this.attrs.disabled}
+          onchange={(e) => this.attrs.onchange(e.target.value ? monthStart(e.target.value) : '')}
+        />
+      );
+    }
+
     const { year, month } = this;
     const set = (y, mo) => {
       this.year = y;

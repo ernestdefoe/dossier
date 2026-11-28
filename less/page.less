@@ -733,10 +733,11 @@
     color: var(--muted-color);
   }
 
+  // Side by side when there's room; stacked on phones with the form's own gap between them.
   &-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(~"min(200px, 100%)", 1fr));
-    gap: 0 14px;
+    gap: var(--gap, 24px) 14px;
   }
 
   .Select,
