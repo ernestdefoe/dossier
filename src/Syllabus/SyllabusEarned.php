@@ -3,7 +3,7 @@
 namespace ErnestDefoe\Dossier\Syllabus;
 
 use ErnestDefoe\Dossier\Earned;
-use Ernestdefoe\Syllabus\Achievements;
+use ErnestDefoe\Syllabus\Achievements;
 use Flarum\User\User;
 
 /**

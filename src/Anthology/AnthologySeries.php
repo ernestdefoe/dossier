@@ -2,8 +2,8 @@
 
 namespace ErnestDefoe\Dossier\Anthology;
 
-use Ernestdefoe\Anthology\Covers;
-use Ernestdefoe\Anthology\Series;
+use ErnestDefoe\Anthology\Covers;
+use ErnestDefoe\Anthology\Series;
 use ErnestDefoe\Dossier\WrittenSeries;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
