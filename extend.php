@@ -7,10 +7,10 @@
  * projects, certificates, links and what they are open to.
  */
 
-use ErnestDefoe\Dossier\Api;
-use ErnestDefoe\Dossier\Listener\DeleteDossier;
 use ErnestDefoe\Dossier\Anthology;
+use ErnestDefoe\Dossier\Api;
 use ErnestDefoe\Dossier\Garage;
+use ErnestDefoe\Dossier\Listener\DeleteDossier;
 use ErnestDefoe\Dossier\Projects;
 use ErnestDefoe\Dossier\Syllabus;
 use ErnestDefoe\Dossier\Visibility;

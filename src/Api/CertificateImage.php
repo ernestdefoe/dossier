@@ -4,8 +4,8 @@ namespace ErnestDefoe\Dossier\Api;
 
 use ErnestDefoe\Dossier\Entry;
 use ErnestDefoe\Dossier\Presenter;
-use ErnestDefoe\Dossier\Storage\ImageValidator;
 use ErnestDefoe\Dossier\Storage\Images;
+use ErnestDefoe\Dossier\Storage\ImageValidator;
 use Flarum\Foundation\ValidationException;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Post\Exception\FloodingException;
