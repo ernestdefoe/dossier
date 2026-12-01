@@ -1,14 +1,14 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
 use Carbon\Carbon;
-use Ernestdefoe\Dossier\Dossier;
-use Ernestdefoe\Dossier\FinishedBuilds;
-use Ernestdefoe\Dossier\Input;
-use Ernestdefoe\Dossier\Presenter;
-use Ernestdefoe\Dossier\Reach;
-use Ernestdefoe\Dossier\Settings;
+use ErnestDefoe\Dossier\Dossier;
+use ErnestDefoe\Dossier\FinishedBuilds;
+use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Presenter;
+use ErnestDefoe\Dossier\Reach;
+use ErnestDefoe\Dossier\Settings;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Input;
-use Ernestdefoe\Dossier\Presenter;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Presenter;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Garage;
+namespace ErnestDefoe\Dossier\Garage;
 
-use Ernestdefoe\Dossier\FinishedBuilds;
+use ErnestDefoe\Dossier\FinishedBuilds;
 use ErnestDefoe\Garage\Build;
 use ErnestDefoe\Garage\Category;
 use ErnestDefoe\Garage\Settings;

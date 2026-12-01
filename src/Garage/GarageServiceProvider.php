@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Garage;
+namespace ErnestDefoe\Dossier\Garage;
 
-use Ernestdefoe\Dossier\FinishedBuilds;
+use ErnestDefoe\Dossier\FinishedBuilds;
 use Flarum\Foundation\AbstractServiceProvider;
 
 /** Registered only while Garage is enabled (Extend\Conditional in extend.php). */

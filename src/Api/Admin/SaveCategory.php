@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api\Admin;
+namespace ErnestDefoe\Dossier\Api\Admin;
 
-use Ernestdefoe\Dossier\Input;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\SkillCategory;
+use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\SkillCategory;
 use Flarum\Http\RequestUtil;
 use Illuminate\Support\Arr;
 use Laminas\Diactoros\Response\EmptyResponse;

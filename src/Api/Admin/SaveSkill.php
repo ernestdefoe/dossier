@@ -1,13 +1,13 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api\Admin;
+namespace ErnestDefoe\Dossier\Api\Admin;
 
 use Carbon\Carbon;
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Input;
-use Ernestdefoe\Dossier\Reach;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\SkillCategory;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Reach;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\SkillCategory;
 use Flarum\Http\RequestUtil;
 use Flarum\User\User;
 use Illuminate\Support\Arr;

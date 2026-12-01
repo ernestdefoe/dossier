@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Storage;
+namespace ErnestDefoe\Dossier\Storage;
 
 use Illuminate\Contracts\Filesystem\Cloud;
 use Illuminate\Contracts\Filesystem\Factory;

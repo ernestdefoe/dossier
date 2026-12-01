@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Dossier;
+namespace ErnestDefoe\Dossier;
 
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Settings\SettingsRepositoryInterface;

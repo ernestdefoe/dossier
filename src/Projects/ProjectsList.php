@@ -1,9 +1,9 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Projects;
+namespace ErnestDefoe\Dossier\Projects;
 
-use Ernestdefoe\Dossier\PublishedProjects;
-use Ernestdefoe\Dossier\Url;
+use ErnestDefoe\Dossier\PublishedProjects;
+use ErnestDefoe\Dossier\Url;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 

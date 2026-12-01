@@ -1,12 +1,12 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Presenter;
-use Ernestdefoe\Dossier\Reach;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\Storage\Images;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Presenter;
+use ErnestDefoe\Dossier\Reach;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\Storage\Images;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier;
+namespace ErnestDefoe\Dossier;
 
-use Ernestdefoe\Dossier\Storage\Images;
+use ErnestDefoe\Dossier\Storage\Images;
 use Flarum\User\User;
 use Illuminate\Support\Collection;
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Dossier;
+namespace ErnestDefoe\Dossier;
 
 use Flarum\Database\AbstractModel;
 

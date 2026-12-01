@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
-use Ernestdefoe\Dossier\Visibility;
+use ErnestDefoe\Dossier\Visibility;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
 use Psr\Http\Message\ResponseInterface;

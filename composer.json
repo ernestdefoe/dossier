@@ -53,12 +53,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Ernestdefoe\\Dossier\\": "src/"
-        }
+            "ErnestDefoe\\Dossier\\": "src/"
+        },
+        "files": ["compat.php"]
     },
     "autoload-dev": {
         "psr-4": {
-            "Ernestdefoe\\Dossier\\Tests\\": "tests/"
+            "ErnestDefoe\\Dossier\\Tests\\": "tests/"
         }
     },
     "extra": {

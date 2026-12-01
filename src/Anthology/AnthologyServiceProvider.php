@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Anthology;
+namespace ErnestDefoe\Dossier\Anthology;
 
-use Ernestdefoe\Dossier\WrittenSeries;
+use ErnestDefoe\Dossier\WrittenSeries;
 use Flarum\Foundation\AbstractServiceProvider;
 
 /** Registered only while Anthology is enabled (Extend\Conditional in extend.php). */

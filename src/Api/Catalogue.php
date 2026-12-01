@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
-use Ernestdefoe\Dossier\Settings;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\SkillCategory;
+use ErnestDefoe\Dossier\Settings;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\SkillCategory;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
 use Illuminate\Database\Eloquent\Builder;

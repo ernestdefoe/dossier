@@ -7,13 +7,13 @@
  * projects, certificates, links and what they are open to.
  */
 
-use Ernestdefoe\Dossier\Api;
-use Ernestdefoe\Dossier\Listener\DeleteDossier;
-use Ernestdefoe\Dossier\Anthology;
-use Ernestdefoe\Dossier\Garage;
-use Ernestdefoe\Dossier\Projects;
-use Ernestdefoe\Dossier\Syllabus;
-use Ernestdefoe\Dossier\Visibility;
+use ErnestDefoe\Dossier\Api;
+use ErnestDefoe\Dossier\Listener\DeleteDossier;
+use ErnestDefoe\Dossier\Anthology;
+use ErnestDefoe\Dossier\Garage;
+use ErnestDefoe\Dossier\Projects;
+use ErnestDefoe\Dossier\Syllabus;
+use ErnestDefoe\Dossier\Visibility;
 use Flarum\Api\Context;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;

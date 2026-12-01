@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Listener;
+namespace ErnestDefoe\Dossier\Listener;
 
-use Ernestdefoe\Dossier\Dossier;
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\Storage\Images;
+use ErnestDefoe\Dossier\Dossier;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\Storage\Images;
 use Flarum\User\Event\Deleting;
 
 /**

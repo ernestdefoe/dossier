@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Tests\integration\api;
+namespace ErnestDefoe\Dossier\Tests\integration\api;
 
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;

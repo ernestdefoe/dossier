@@ -1,6 +1,6 @@
 <?php
 
-namespace Ernestdefoe\Dossier;
+namespace ErnestDefoe\Dossier;
 
 /**
  * Links members type: allow-listed by scheme, with the brand icon of the site.

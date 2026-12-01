@@ -1,16 +1,16 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
 use Carbon\Carbon;
-use Ernestdefoe\Dossier\Earned;
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Input;
-use Ernestdefoe\Dossier\Presenter;
-use Ernestdefoe\Dossier\Reach;
-use Ernestdefoe\Dossier\Settings;
-use Ernestdefoe\Dossier\Skill;
-use Ernestdefoe\Dossier\SkillCategory;
+use ErnestDefoe\Dossier\Earned;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Presenter;
+use ErnestDefoe\Dossier\Reach;
+use ErnestDefoe\Dossier\Settings;
+use ErnestDefoe\Dossier\Skill;
+use ErnestDefoe\Dossier\SkillCategory;
 use Flarum\Post\Exception\FloodingException;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository as Cache;

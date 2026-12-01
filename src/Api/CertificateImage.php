@@ -1,11 +1,11 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Api;
+namespace ErnestDefoe\Dossier\Api;
 
-use Ernestdefoe\Dossier\Entry;
-use Ernestdefoe\Dossier\Presenter;
-use Ernestdefoe\Dossier\Storage\ImageValidator;
-use Ernestdefoe\Dossier\Storage\Images;
+use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Presenter;
+use ErnestDefoe\Dossier\Storage\ImageValidator;
+use ErnestDefoe\Dossier\Storage\Images;
 use Flarum\Foundation\ValidationException;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Post\Exception\FloodingException;

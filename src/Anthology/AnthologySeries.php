@@ -1,10 +1,10 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Anthology;
+namespace ErnestDefoe\Dossier\Anthology;
 
 use Ernestdefoe\Anthology\Covers;
 use Ernestdefoe\Anthology\Series;
-use Ernestdefoe\Dossier\WrittenSeries;
+use ErnestDefoe\Dossier\WrittenSeries;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 

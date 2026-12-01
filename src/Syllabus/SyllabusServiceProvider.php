@@ -1,8 +1,8 @@
 <?php
 
-namespace Ernestdefoe\Dossier\Syllabus;
+namespace ErnestDefoe\Dossier\Syllabus;
 
-use Ernestdefoe\Dossier\Earned;
+use ErnestDefoe\Dossier\Earned;
 use Flarum\Foundation\AbstractServiceProvider;
 
 /** Registered only while Syllabus is enabled (Extend\Conditional in extend.php). */
