@@ -5,6 +5,7 @@ namespace ErnestDefoe\Dossier\Api;
 use Carbon\Carbon;
 use ErnestDefoe\Dossier\Earned;
 use ErnestDefoe\Dossier\Entry;
+use ErnestDefoe\Dossier\Event\Saved;
 use ErnestDefoe\Dossier\Input;
 use ErnestDefoe\Dossier\Presenter;
 use ErnestDefoe\Dossier\Reach;
@@ -14,6 +15,7 @@ use ErnestDefoe\Dossier\SkillCategory;
 use Flarum\Post\Exception\FloodingException;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -26,7 +28,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 class SaveEntry extends Controller
 {
-    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected Cache $cache, protected Earned $earned)
+    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected Cache $cache, protected Earned $earned, protected Dispatcher $events)
     {
         parent::__construct($presenter);
     }
@@ -72,6 +74,7 @@ class SaveEntry extends Controller
         }
 
         Reach::refresh($owner);
+        $this->events->dispatch(new Saved($owner, $actor));
 
         return $this->respond($owner, $actor, $id ? 200 : 201);
     }

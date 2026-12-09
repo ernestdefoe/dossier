@@ -64,6 +64,15 @@ php flarum cache:clear
 - **Have a dossier**: members after installing. Members without it can't fill in or edit their own dossier.
 - **Edit any dossier**: moderators after installing. They can edit anyone's dossier, and see sections set to "Only me".
 
+## For developers
+
+Read a dossier through its public API, never its tables (stable from Dossier 1.7):
+
+- `ErnestDefoe\Dossier\Event\Saved` (`$owner`, `$actor`) is dispatched once after every save: About, open-to, visibility, or an entry added, edited or removed.
+- `resolve(ErnestDefoe\Dossier\Sections::class)->filled($user)` lists which of the member's own sections hold something (`about`, `timeline`, `skills`, `languages`, `certificates`, `links`, `open_to`), whatever their visibility. Two queries.
+
+Onramp's "Fill in your dossier" step uses both.
+
 ## Links
 
 - [GitHub](https://github.com/ernestdefoe/dossier)

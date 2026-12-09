@@ -4,18 +4,20 @@ namespace ErnestDefoe\Dossier\Api;
 
 use Carbon\Carbon;
 use ErnestDefoe\Dossier\Dossier;
+use ErnestDefoe\Dossier\Event\Saved;
 use ErnestDefoe\Dossier\FinishedBuilds;
 use ErnestDefoe\Dossier\Input;
 use ErnestDefoe\Dossier\Presenter;
 use ErnestDefoe\Dossier\Reach;
 use ErnestDefoe\Dossier\Settings;
+use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 /** PATCH /api/dossiers/{id}: About, open-to chips, section visibility, pinned builds and hidden Syllabus certificates. */
 class UpdateDossier extends Controller
 {
-    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds)
+    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds, protected Dispatcher $events)
     {
         parent::__construct($presenter);
     }
@@ -59,6 +61,7 @@ class UpdateDossier extends Controller
         $dossier->updated_at = Carbon::now();
         $dossier->save();
         Reach::refresh($owner);
+        $this->events->dispatch(new Saved($owner, $actor));
 
         return $this->respond($owner, $actor);
     }
