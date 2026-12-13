@@ -6,7 +6,7 @@ A [Flarum](https://flarum.org) 2 extension that gives every member a professiona
 
 ![A member's dossier](screenshots/dossier-desktop.png)
 
-- **About**: a one-line headline shown under the member's name, their current role, a bio in plain text, and short lists of specializations and interests.
+- **About**: a one-line headline shown under the member's name on their dossier, their current role, a bio in plain text, and short lists of specializations and interests.
 - **Experience and education**: a vertical timeline drawn to scale. Each job or degree is a bar as long as it lasted, entries that overlap sit side by side, and work and education each have their own color.
 - **Skills**: a level from 0 to 100 drawn as a bar, grouped by category. Members pick from a catalogue you keep, and can type their own when you allow it.
 - **Languages**: the CEFR level (A1 to C2, or Native) and an optional percent bar.
@@ -39,9 +39,11 @@ The Dossier page and its editor load only when someone opens a dossier. Every ot
 
 ```sh
 composer require ernestdefoe/dossier
-php flarum migrate
+php flarum extension:enable ernestdefoe-dossier
 php flarum cache:clear
 ```
+
+Enabling runs Dossier's migrations; you can enable it in the admin panel instead of with the command.
 
 ## Updating
 
