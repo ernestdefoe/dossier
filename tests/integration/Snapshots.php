@@ -28,6 +28,22 @@ trait Snapshots
         }
 
         $this->assertFileExists($file, 'Record the snapshot first: DOSSIER_SNAPSHOT=write composer test');
-        $this->assertSame(file_get_contents($file), $recorded, "The dossier answers differ from the recorded $name snapshot.");
+        $this->assertSame(self::renumber((string) file_get_contents($file)), self::renumber($recorded), "The dossier answers differ from the recorded $name snapshot.");
+    }
+
+    /**
+     * Row ids in the order they first appear: MySQL and PostgreSQL don't restart
+     * their counters between tests as SQLite does. Everything else stays byte for byte.
+     */
+    private static function renumber(string $answers): string
+    {
+        $seen = [];
+
+        return (string) preg_replace_callback('/(\\\\?"(?:id|skillId|categoryId)\\\\?":)(\d+)/', function (array $m) use (&$seen) {
+            $key = $m[1].$m[2];
+            $seen[$key] ??= count($seen) + 1;
+
+            return $m[1].'#'.$seen[$key];
+        }, $answers);
     }
 }
