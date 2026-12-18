@@ -29,7 +29,8 @@ class Images
 
     protected Cloud $disk;
 
-    public function __construct(Factory $filesystems, protected ImageManager $images)
+    /** Without an ImageManager it can read and delete, not store (a data export builds one that way). */
+    public function __construct(Factory $filesystems, protected ?ImageManager $images = null)
     {
         $this->disk = $filesystems->disk(self::DISK);
     }
@@ -37,7 +38,7 @@ class Images
     /** Store an image from a local path; returns the stored path. */
     public function store(string $source): string
     {
-        $image = $this->images->read($source);
+        $image = ($this->images ?? throw new RuntimeException('Storing needs an ImageManager.'))->read($source);
         $name = 'certificates/'.Str::random(32).'.webp';
         $written = [];
 

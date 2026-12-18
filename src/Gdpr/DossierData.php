@@ -14,7 +14,7 @@ use Flarum\Gdpr\Data\Type;
  * under no name). Registered only while flarum/gdpr is enabled.
  *
  * flarum/gdpr builds each Type with `new` and fixed arguments, so Dossier's
- * own services are resolved here, as core's Assets type resolves its uploader.
+ * services are built here from the filesystem factory the Type is given.
  */
 class DossierData extends Type
 {
@@ -54,7 +54,7 @@ class DossierData extends Type
             return null;
         }
 
-        $images = resolve(Images::class);
+        $images = new Images($this->factory);
         $files = [];
         $list = [];
 
@@ -95,11 +95,11 @@ class DossierData extends Type
 
     public function anonymize(): void
     {
-        resolve(Forget::class)->member($this->user);
+        $this->delete();
     }
 
     public function delete(): void
     {
-        resolve(Forget::class)->member($this->user);
+        (new Forget(new Images($this->factory)))->member($this->user);
     }
 }
