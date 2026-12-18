@@ -4,6 +4,7 @@ namespace ErnestDefoe\Dossier\Tests\integration\api;
 
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
@@ -14,6 +15,7 @@ use Psr\Http\Message\ResponseInterface;
 
 class DossierTest extends TestCase
 {
+    use Snapshots;
     use RetrievesAuthorizedUsers;
 
     private const OWNER = 3;
@@ -508,5 +510,20 @@ class DossierTest extends TestCase
         $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '1899-12-01', 'ongoing' => true])->getStatusCode());
         $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '2026-11-22', 'end' => '2026-10-23'])->getStatusCode());
         $this->assertSame(422, $this->add('timeline', ['kind' => 'work', 'title' => 'X', 'start' => '2026-11-22T00:00', 'ongoing' => true])->getStatusCode());
+    }
+
+    #[Test]
+    public function every_viewer_gets_the_same_answer_as_from_dossier_1_7_1(): void
+    {
+        $this->fill(['timeline' => 'members', 'languages' => 'private', 'open_to' => 'members']);
+        $this->add('links', ['kind' => 'custom', 'url' => 'https://example.com/private', 'label' => 'Private', 'visibility' => 'private']);
+        $this->add('links', ['kind' => 'twitter', 'url' => 'https://x.com/owner', 'visibility' => 'members']);
+        $this->add('timeline', ['kind' => 'education', 'title' => 'University', 'start' => '2012-09', 'end' => '2016-06', 'description' => 'Computer science']);
+        $this->add('skills', ['name' => 'Go', 'level' => 40]);
+        $this->add('languages', ['name' => 'German', 'level' => 'A2']);
+
+        $this->assertDossierSnapshot('core', [null, self::MEMBER, self::OWNER, self::MODERATOR, 1]);
+        // An empty dossier, and one whose owner has filled nothing in.
+        $this->assertDossierSnapshot('core-empty', [null, self::OWNER, 1], self::MEMBER);
     }
 }

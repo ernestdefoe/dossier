@@ -5,6 +5,7 @@ namespace ErnestDefoe\Dossier\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 /** With Garage enabled, a member's dossier lists the builds they finished, as each viewer may see them. */
 class BuildsSectionTest extends TestCase
 {
+    use Snapshots;
     use RetrievesAuthorizedUsers;
 
     protected function setUp(): void
@@ -323,5 +325,14 @@ class BuildsSectionTest extends TestCase
         $this->assertSame($one, array_map($count, [null, 4, 3]));
         $this->assertCount(6, $this->builds(null));
         $this->assertCount(22, $this->dossier(3)['buildChoices']);
+    }
+
+    #[Test]
+    public function every_viewer_gets_the_same_answer_as_from_dossier_1_7_1(): void
+    {
+        $this->joinTeams();
+        $this->assertSame(200, $this->pin([6, 2])->getStatusCode());
+
+        $this->assertDossierSnapshot('builds', [null, 4, 3, 1]);
     }
 }

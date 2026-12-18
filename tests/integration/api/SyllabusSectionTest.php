@@ -5,6 +5,7 @@ namespace ErnestDefoe\Dossier\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
@@ -14,6 +15,7 @@ use Psr\Http\Message\ResponseInterface;
 /** With Syllabus enabled, a dossier lists the member's course certificates and marks the skills they earned. */
 class SyllabusSectionTest extends TestCase
 {
+    use Snapshots;
     use RetrievesAuthorizedUsers;
 
     protected function setUp(): void
@@ -226,5 +228,14 @@ class SyllabusSectionTest extends TestCase
 
         $this->assertSame($one, array_map($count, [null, 4, 3]));
         $this->assertCount(20, $this->courseCertificates(null));
+    }
+
+    #[Test]
+    public function every_viewer_gets_the_same_answer_as_from_dossier_1_7_1(): void
+    {
+        $this->addSkill('Photogrammetry');
+        $this->assertSame(200, $this->toggle('bbb222', true)->getStatusCode());
+
+        $this->assertDossierSnapshot('syllabus', [null, 4, 3, 1]);
     }
 }

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Flarum\Discussion\Discussion;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
+use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\Test;
 /** With Anthology enabled, a writer's dossier lists their series as each viewer may read them. */
 class SeriesSectionTest extends TestCase
 {
+    use Snapshots;
     use RetrievesAuthorizedUsers;
 
     protected function setUp(): void
@@ -80,5 +82,11 @@ class SeriesSectionTest extends TestCase
         $this->database()->table('group_permission')->where('permission', 'anthology.view')->delete();
         $this->app()->getContainer()->make(\Flarum\Group\PermissionCache::class)->flush();
         $this->assertNull($this->series(4));
+    }
+
+    #[Test]
+    public function every_viewer_gets_the_same_answer_as_from_dossier_1_7_1(): void
+    {
+        $this->assertDossierSnapshot('series', [null, 4, 3, 1]);
     }
 }
