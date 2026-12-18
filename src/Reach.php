@@ -2,36 +2,52 @@
 
 namespace ErnestDefoe\Dossier;
 
+use ErnestDefoe\Dossier\Fields\FieldGate;
+use ErnestDefoe\Dossier\Fields\Fields;
+use ErnestDefoe\Dossier\Fields\Value;
 use Flarum\User\User;
 
 /**
  * Keeps users.dossier_reach up to date: the widest visibility of anything
- * filled in, so a profile can tell whether a viewer would find anything on
- * the dossier without reading it.
+ * filled in (custom field answers included), so a profile can tell whether a
+ * viewer would find anything on the dossier without reading it.
  */
 class Reach
 {
-    public static function refresh(User $owner): int
+    public function __construct(protected Fields $fields)
+    {
+    }
+
+    public function refresh(User $owner): int
     {
         $dossier = Dossier::query()->find($owner->id);
         $visibility = $dossier ? $dossier->visibilities() : array_fill_keys(Visibility::SECTIONS, Visibility::EVERYONE);
-        $levels = [];
+        $ranks = [];
 
         if ($dossier && ($dossier->headline || $dossier->role || $dossier->bio || $dossier->specializations || $dossier->interests)) {
-            $levels[] = $visibility['about'];
+            $ranks[] = Visibility::RANK[$visibility['about']];
         }
 
         if ($dossier && $dossier->open_to) {
-            $levels[] = $visibility['open_to'];
+            $ranks[] = Visibility::RANK[$visibility['open_to']];
         }
 
         foreach (Entry::query()->where('user_id', $owner->id)->get(['section', 'data']) as $entry) {
-            $levels[] = $entry->section === 'links'
+            $ranks[] = Visibility::RANK[$entry->section === 'links'
                 ? Visibility::narrower($visibility['links'], Visibility::normalize($entry->data['visibility'] ?? null))
-                : $visibility[$entry->section];
+                : $visibility[$entry->section]];
         }
 
-        $reach = $levels ? max(array_map(fn ($level) => Visibility::RANK[$level], $levels)) : 0;
+        if ($this->fields->all()->isNotEmpty()) {
+            foreach (Value::query()->where('user_id', $owner->id)->get(['field_id', 'visibility']) as $value) {
+                $field = $this->fields->all()->firstWhere('id', $value->field_id);
+                if ($field) {
+                    $ranks[] = FieldGate::reach(FieldGate::levelOf($field, $value));
+                }
+            }
+        }
+
+        $reach = $ranks ? max($ranks) : 0;
 
         if ((int) $owner->getAttribute('dossier_reach') !== $reach) {
             User::query()->where('id', $owner->id)->update(['dossier_reach' => $reach]);

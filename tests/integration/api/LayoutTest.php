@@ -47,7 +47,7 @@ class LayoutTest extends TestCase
     public function without_a_layout_every_module_is_in_the_main_column_in_the_old_order(): void
     {
         $this->assertSame(
-            ['main' => ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to'], 'sidebar' => []],
+            ['main' => ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to', 'fields'], 'sidebar' => []],
             $this->get('/api', null)['data']['attributes']['dossierLayout']
         );
     }
@@ -58,7 +58,7 @@ class LayoutTest extends TestCase
         $this->layout(json_encode(['v' => 1, 'main' => ['links', 'about', 'nonsense', 'about'], 'sidebar' => ['languages'], 'hidden' => ['timeline']]));
 
         $this->assertSame(
-            ['main' => ['links', 'about', 'skills', 'projects', 'series', 'builds', 'certificates', 'open_to'], 'sidebar' => ['languages']],
+            ['main' => ['links', 'about', 'skills', 'projects', 'series', 'builds', 'certificates', 'open_to', 'fields'], 'sidebar' => ['languages']],
             $this->get('/api', null)['data']['attributes']['dossierLayout']
         );
     }
@@ -67,7 +67,7 @@ class LayoutTest extends TestCase
     public function a_broken_setting_reads_as_the_default(): void
     {
         $this->layout('not json');
-        $this->assertCount(10, $this->get('/api', null)['data']['attributes']['dossierLayout']['main']);
+        $this->assertCount(11, $this->get('/api', null)['data']['attributes']['dossierLayout']['main']);
     }
 
     #[Test]

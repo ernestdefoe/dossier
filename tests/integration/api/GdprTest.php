@@ -130,7 +130,8 @@ class GdprTest extends TestCase
         $this->fill(20);
 
         $this->assertSame($one, $count());
-        $this->assertSame(2, $one);
+        // Dossier row, entries, custom field answers (and their ticked options only when there are any).
+        $this->assertSame(3, $one);
     }
 
     #[Test]

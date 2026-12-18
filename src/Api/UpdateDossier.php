@@ -5,6 +5,7 @@ namespace ErnestDefoe\Dossier\Api;
 use Carbon\Carbon;
 use ErnestDefoe\Dossier\Dossier;
 use ErnestDefoe\Dossier\Event\Saved;
+use ErnestDefoe\Dossier\Fields\FieldValues;
 use ErnestDefoe\Dossier\FinishedBuilds;
 use ErnestDefoe\Dossier\Input;
 use ErnestDefoe\Dossier\Presenter;
@@ -14,10 +15,10 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-/** PATCH /api/dossiers/{id}: About, open-to chips, section visibility, pinned builds and hidden Syllabus certificates. */
+/** PATCH /api/dossiers/{id}: About, open-to chips, section visibility, pinned builds, hidden Syllabus certificates and custom field answers. */
 class UpdateDossier extends Controller
 {
-    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds, protected Dispatcher $events)
+    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds, protected Dispatcher $events, protected Reach $reach, protected FieldValues $fieldValues)
     {
         parent::__construct($presenter);
     }
@@ -54,13 +55,19 @@ class UpdateDossier extends Controller
             }
         }
 
+        // Custom field answers ({key: value}) and the member's narrower levels ({key: level}): all checked
+        // before anything is stored, so a field the actor may not edit refuses the whole save.
+        if (isset($body['fields']) || isset($body['fieldVisibility'])) {
+            $this->fieldValues->save($owner, $actor, is_array($body['fields'] ?? null) ? $body['fields'] : [], is_array($body['fieldVisibility'] ?? null) ? $body['fieldVisibility'] : []);
+        }
+
         foreach ($changes as $key => $value) {
             $dossier->setAttribute($key, $value);
         }
 
         $dossier->updated_at = Carbon::now();
         $dossier->save();
-        Reach::refresh($owner);
+        $this->reach->refresh($owner);
         $this->events->dispatch(new Saved($owner, $actor));
 
         return $this->respond($owner, $actor);

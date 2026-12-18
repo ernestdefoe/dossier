@@ -13,6 +13,7 @@ use ErnestDefoe\Dossier\Garage;
 use ErnestDefoe\Dossier\Gdpr;
 use ErnestDefoe\Dossier\Layout;
 use ErnestDefoe\Dossier\Listener\DeleteDossier;
+use ErnestDefoe\Dossier\Listener\RequiredFields;
 use ErnestDefoe\Dossier\Projects;
 use ErnestDefoe\Dossier\Syllabus;
 use ErnestDefoe\Dossier\Visibility;
@@ -23,6 +24,8 @@ use Flarum\Api\Schema;
 use Flarum\Extend;
 use Flarum\Foundation\Paths;
 use Flarum\Http\UrlGenerator;
+use Flarum\Discussion\Event\Saving as DiscussionSaving;
+use Flarum\Post\Event\Saving as PostSaving;
 use Flarum\User\Event\Deleting;
 use Flarum\User\User;
 
@@ -104,7 +107,12 @@ return [
         ]),
 
     (new Extend\Event())
-        ->listen(Deleting::class, DeleteDossier::class),
+        ->listen(Deleting::class, DeleteDossier::class)
+        ->listen(PostSaving::class, RequiredFields::class)
+        ->listen(DiscussionSaving::class, RequiredFields::class),
+
+    // The admin's custom profile fields (admins only; members get theirs with the dossier).
+    new Extend\ApiResource(Api\Resource\FieldResource::class),
 
     // Optional extensions: each one's reader is bound only while it is enabled; otherwise a class
     // that returns nothing stands in, and nothing of the absent extension is ever loaded.

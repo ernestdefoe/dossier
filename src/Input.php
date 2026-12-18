@@ -202,7 +202,7 @@ class Input
     }
 
     /** Several lines of plain text: line breaks kept (at most two in a row), other control characters dropped. */
-    private function text(mixed $value, int $max, string $field): ?string
+    public function text(mixed $value, int $max, string $field): ?string
     {
         if ($value === null) {
             return null;
@@ -303,8 +303,14 @@ class Input
     }
 
     /** @param array<string, mixed> $params */
+    public function translate(string $key, array $params = []): string
+    {
+        return $this->translator->trans("ernestdefoe-dossier.api.$key", $params);
+    }
+
+    /** @param array<string, mixed> $params */
     public function fail(string $field, string $key, array $params = []): never
     {
-        throw new ValidationException([$field => $this->translator->trans("ernestdefoe-dossier.api.$key", $params)]);
+        throw new ValidationException([$field => $this->translate($key, $params)]);
     }
 }

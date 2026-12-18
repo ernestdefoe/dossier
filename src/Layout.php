@@ -18,6 +18,9 @@ class Layout
 
     public const ZONES = ['main', 'sidebar'];
 
+    /** Every module, in its default place: the built-in sections, then the custom fields. */
+    public const MODULES = [...Visibility::SECTIONS, 'fields'];
+
     /** @var array{main: list<string>, sidebar: list<string>, hidden: list<string>}|null */
     private ?array $zones = null;
 
@@ -55,7 +58,7 @@ class Layout
      * @param list<string> $modules the modules that exist, in their default order
      * @return array{main: list<string>, sidebar: list<string>, hidden: list<string>}
      */
-    public static function normalize(mixed $raw, array $modules = Visibility::SECTIONS): array
+    public static function normalize(mixed $raw, array $modules = self::MODULES): array
     {
         $decoded = is_string($raw) ? json_decode($raw, true) : null;
         $decoded = is_array($decoded) ? $decoded : [];

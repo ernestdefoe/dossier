@@ -2,12 +2,13 @@
 
 namespace ErnestDefoe\Dossier;
 
+use ErnestDefoe\Dossier\Fields\Value;
 use ErnestDefoe\Dossier\Storage\Images;
 use Flarum\User\User;
 
 /**
  * Everything Dossier keeps about a member, gone: their certificate pictures,
- * entries and dossier row, the typed skills nobody else uses, and their name
+ * entries, custom field answers and dossier row, the typed skills nobody else uses, and their name
  * on the typed skills others still use. Run when a member is deleted (here as
  * well as by foreign key, which SQLite only enforces when it is switched on)
  * and when flarum/gdpr erases or anonymises them. Safe to run twice.
@@ -29,6 +30,11 @@ class Forget
         $skills = Entry::query()->where('user_id', $id)->whereNotNull('skill_id')->pluck('skill_id')->all();
         Entry::query()->where('user_id', $id)->delete();
         Dossier::query()->where('user_id', $id)->delete();
+        $answers = Value::query()->where('user_id', $id)->pluck('id')->all();
+        if ($answers) {
+            $user->getConnection()->table(Value::CHOICES)->whereIn('value_id', $answers)->delete();
+            Value::query()->whereIn('id', $answers)->delete();
+        }
         Skill::query()->where('created_by', $id)->update(['created_by' => null]);
 
         foreach ($skills as $skill) {

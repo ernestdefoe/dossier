@@ -24,7 +24,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 class SaveSkill implements RequestHandlerInterface
 {
-    public function __construct(protected Input $input)
+    public function __construct(protected Input $input, protected Reach $reach)
     {
     }
 
@@ -43,7 +43,7 @@ class SaveSkill implements RequestHandlerInterface
 
             // Someone whose only filled-in section was this skill has nothing left to show.
             foreach (User::query()->whereIn('id', $owners)->get() as $owner) {
-                Reach::refresh($owner);
+                $this->reach->refresh($owner);
             }
 
             return new EmptyResponse();

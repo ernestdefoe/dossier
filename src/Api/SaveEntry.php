@@ -28,7 +28,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 class SaveEntry extends Controller
 {
-    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected Cache $cache, protected Earned $earned, protected Dispatcher $events)
+    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected Cache $cache, protected Earned $earned, protected Dispatcher $events, protected Reach $reach)
     {
         parent::__construct($presenter);
     }
@@ -73,7 +73,7 @@ class SaveEntry extends Controller
             Skill::pruneUnused($previousSkill);
         }
 
-        Reach::refresh($owner);
+        $this->reach->refresh($owner);
         $this->events->dispatch(new Saved($owner, $actor));
 
         return $this->respond($owner, $actor, $id ? 200 : 201);

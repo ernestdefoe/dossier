@@ -3,6 +3,22 @@ ernestdefoe-dossier:
     required: Fill this in.
     invalid: This is not valid.
     too_long: "Keep this under {max} characters."
+    pattern_invalid: "This pattern doesn't work. Write it without slashes, at most {max} characters."
+    pattern_slow: This pattern can take too long to check some answers. Simplify it (avoid repeats inside repeats, like (a+)+).
+    pattern_unchecked: This answer couldn't be checked. Try a shorter one.
+    pattern_mismatch: This doesn't have the format this field asks for.
+    options_required: Add at least one option.
+    not_a_number: Enter a number.
+    whole_number: Enter a whole number.
+    out_of_range: "Enter a number from {min} to {max}."
+    invalid_option: Pick from the list.
+    picks: "Pick from {min} to {max}."
+    invalid_date: Enter a valid date.
+    url_domain: "Use a link on {domains}."
+    unknown_field: This field doesn't exist.
+    key_taken: Another field already uses this key.
+    key_locked: The key and type can't change once members have answered.
+    missing_fields: "Finish your profile before posting: {fields}."
     too_many: "Pick at most {max}."
     invalid_month: Pick a month and a year.
     end_before_start: The end comes before the start.

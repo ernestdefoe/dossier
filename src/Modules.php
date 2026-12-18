@@ -4,7 +4,9 @@ namespace ErnestDefoe\Dossier;
 
 use ErnestDefoe\Dossier\Module\About;
 use ErnestDefoe\Dossier\Module\Builds;
+use ErnestDefoe\Dossier\Fields\Fields;
 use ErnestDefoe\Dossier\Module\Certificates;
+use ErnestDefoe\Dossier\Module\CustomFields;
 use ErnestDefoe\Dossier\Module\Languages;
 use ErnestDefoe\Dossier\Module\Links;
 use ErnestDefoe\Dossier\Module\Module;
@@ -23,9 +25,13 @@ class Modules
     /** @var list<Module> */
     private array $modules;
 
-    public function __construct(About $about, Timeline $timeline, Skills $skills, Languages $languages, Certificates $certificates, Links $links, OpenTo $openTo, Projects $projects, Series $series, Builds $builds)
+    public function __construct(About $about, Timeline $timeline, Skills $skills, Languages $languages, Certificates $certificates, Links $links, OpenTo $openTo, Projects $projects, Series $series, Builds $builds, CustomFields $custom, Fields $fields)
     {
         $this->modules = [$about, $timeline, $skills, $languages, $certificates, $links, $openTo, $projects, $series, $builds];
+
+        if ($fields->all()->isNotEmpty()) {
+            $this->modules[] = $custom;
+        }
     }
 
     /** @return list<Module> */

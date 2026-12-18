@@ -15,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /** DELETE /api/dossiers/{id}/entries/{entry}. */
 class DeleteEntry extends Controller
 {
-    public function __construct(Presenter $presenter, protected Images $images, protected Dispatcher $events)
+    public function __construct(Presenter $presenter, protected Images $images, protected Dispatcher $events, protected Reach $reach)
     {
         parent::__construct($presenter);
     }
@@ -29,7 +29,7 @@ class DeleteEntry extends Controller
         $this->images->delete($entry->image);
         $entry->delete();
         Skill::pruneUnused($entry->skill_id);
-        Reach::refresh($owner);
+        $this->reach->refresh($owner);
         $this->events->dispatch(new Saved($owner, $actor));
 
         return $this->respond($owner, $actor);
