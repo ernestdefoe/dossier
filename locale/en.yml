@@ -19,6 +19,9 @@ ernestdefoe-dossier:
     custom_skills_off: Pick a skill from the list.
     skill_exists: A skill with this name is already in the catalogue.
   lib:
+    gdpr:
+      export: "Dossier: the member's profile, timeline, skills, languages, certificates (with their pictures) and links."
+      erase: "Dossier: the member's whole dossier and certificate pictures are deleted."
     open_to:
       collaboration: Collaboration
       mentoring: Mentoring

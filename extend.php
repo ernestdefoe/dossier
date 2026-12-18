@@ -10,6 +10,7 @@
 use ErnestDefoe\Dossier\Anthology;
 use ErnestDefoe\Dossier\Api;
 use ErnestDefoe\Dossier\Garage;
+use ErnestDefoe\Dossier\Gdpr;
 use ErnestDefoe\Dossier\Layout;
 use ErnestDefoe\Dossier\Listener\DeleteDossier;
 use ErnestDefoe\Dossier\Projects;
@@ -108,6 +109,9 @@ return [
     // Optional extensions: each one's reader is bound only while it is enabled; otherwise a class
     // that returns nothing stands in, and nothing of the absent extension is ever loaded.
     (new Extend\Conditional())
+        ->whenExtensionEnabled('flarum-gdpr', fn () => [
+            (new \Flarum\Gdpr\Extend\UserData())->addType(Gdpr\DossierData::class),
+        ])
         ->whenExtensionEnabled('ernestdefoe-syllabus', fn () => [
             (new Extend\ServiceProvider())->register(Syllabus\SyllabusServiceProvider::class),
         ])

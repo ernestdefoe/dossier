@@ -35,6 +35,7 @@
         "flarum/core": "^2.0"
     },
     "require-dev": {
+        "flarum/gdpr": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/testing": "^2.0",
         "ernestdefoe/anthology": "^1.1",
@@ -51,6 +52,7 @@
         "ernestdefoe/anthology": "Shows the series a writer has published on their dossier.",
         "ernestdefoe/garage": "Shows the builds a member has finished on their dossier.",
         "ernestdefoe/syllabus": "Shows the member's Syllabus certificates on their dossier and marks the skills their courses earned as verified.",
+        "flarum/gdpr": "Adds the dossier to a member's data export, and erases it with them.",
         "ernestdefoe/astrolabe": "Shows the dossier's months (timeline, certificates) in the forum's calendar, such as Persian or Hijri."
     },
     "autoload": {
@@ -78,7 +80,8 @@
                 "ernestdefoe/anthology",
                 "ernestdefoe/garage",
                 "ernestdefoe/syllabus",
-                "ernestdefoe/astrolabe"
+                "ernestdefoe/astrolabe",
+                "flarum/gdpr"
             ]
         }
     },

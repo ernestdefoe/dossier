@@ -70,6 +70,12 @@ class Images
         }
     }
 
+    /** The full image's bytes, for a data export; null when it is gone. */
+    public function contents(?string $stored): ?string
+    {
+        return $stored && self::valid($stored) && $this->disk->exists($stored) ? $this->disk->get($stored) : null;
+    }
+
     public function url(?string $stored, bool $small = false): ?string
     {
         return $stored && self::valid($stored) ? $this->disk->url($small ? self::small($stored) : $stored) : null;
