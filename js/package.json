@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@flarum/prettier-config": "^1.0.0",
-    "flarum-webpack-config": "^3.1.0",
+    "flarum-webpack-config": "^3.1.1",
     "less": "^4.9.1",
     "prettier": "^3.9.10",
     "webpack": "^5.0.0",

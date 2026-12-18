@@ -130,7 +130,9 @@ export default class DossierPage extends UserPage {
             <p className="DossierPage-message">{t('page.empty')}</p>
           )
         ) : (
-          layout().map((section) => this.section(section)).filter(Boolean)
+          layout()
+            .map((section) => this.section(section))
+            .filter(Boolean)
         )}
       </div>
     );
