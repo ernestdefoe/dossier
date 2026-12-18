@@ -2,9 +2,9 @@
 
 namespace ErnestDefoe\Dossier;
 
+use ErnestDefoe\Dossier\Fields\Fields;
 use ErnestDefoe\Dossier\Module\About;
 use ErnestDefoe\Dossier\Module\Builds;
-use ErnestDefoe\Dossier\Fields\Fields;
 use ErnestDefoe\Dossier\Module\Certificates;
 use ErnestDefoe\Dossier\Module\CustomFields;
 use ErnestDefoe\Dossier\Module\Languages;
