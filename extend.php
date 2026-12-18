@@ -10,6 +10,7 @@
 use ErnestDefoe\Dossier\Anthology;
 use ErnestDefoe\Dossier\Api;
 use ErnestDefoe\Dossier\Garage;
+use ErnestDefoe\Dossier\Layout;
 use ErnestDefoe\Dossier\Listener\DeleteDossier;
 use ErnestDefoe\Dossier\Projects;
 use ErnestDefoe\Dossier\Syllabus;
@@ -53,7 +54,9 @@ return [
         ->default('ernestdefoe-dossier.custom_skills', true)
         ->default('ernestdefoe-dossier.open_to', '[{"id":"collaboration"},{"id":"mentoring"},{"id":"freelance"},{"id":"jobs"}]')
         ->default('ernestdefoe-dossier.pinned_builds', 3)
-        ->serializeToForum('dossierDefault', 'ernestdefoe-dossier.default_tab', 'boolval'),
+        ->serializeToForum('dossierDefault', 'ernestdefoe-dossier.default_tab', 'boolval')
+        // Where each module goes on the profile (hidden ones left out); Layout reads the stored JSON.
+        ->serializeToForum('dossierLayout', 'ernestdefoe-dossier.layout', Layout::class),
 
     (new Extend\Routes('api'))
         ->get('/dossiers/{id:\d+}', 'dossier.show', Api\ShowDossier::class)

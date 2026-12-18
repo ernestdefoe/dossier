@@ -28,11 +28,20 @@ class OrderEntries extends Controller
 
         $ids = array_slice(array_values(array_unique(array_map('intval', $body['ids']))), 0, Entry::LIMITS[$section]);
         $mine = Entry::query()->where('user_id', $owner->id)->where('section', $section)->whereIn('id', $ids)->pluck('position', 'id');
+        $moved = [];
 
         foreach ($ids as $position => $id) {
             if ($mine->has($id) && (int) $mine->get($id) !== $position) {
-                Entry::query()->where('id', $id)->update(['position' => $position]);
+                $moved[$id] = $position;
             }
+        }
+
+        // One statement for the whole section: every moved entry takes its new place at once.
+        // Ids and positions are integers from the lists above, so they go into the CASE as numbers.
+        if ($moved) {
+            $query = Entry::query()->where('user_id', $owner->id)->whereIn('id', array_keys($moved));
+            $when = implode(' ', array_map(fn (int $id, int $position) => "WHEN $id THEN $position", array_keys($moved), $moved));
+            $query->update(['position' => $query->getQuery()->raw('CASE '.$query->getQuery()->getGrammar()->wrap('id')." $when END")]);
         }
 
         return $this->respond($owner, $actor);

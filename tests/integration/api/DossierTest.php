@@ -369,6 +369,32 @@ class DossierTest extends TestCase
     }
 
     #[Test]
+    public function reordering_costs_the_same_queries_for_two_entries_or_twenty(): void
+    {
+        $count = function (int $entries): int {
+            $this->database()->table('dossier_entries')->where('user_id', self::OWNER)->delete();
+            for ($i = 0; $i < $entries; $i++) {
+                $this->add('links', ['kind' => 'custom', 'url' => "https://example.com/$i"]);
+            }
+            $ids = array_reverse(array_column($this->dossier(self::OWNER)['links'], 'id'));
+
+            $db = $this->app()->getContainer()->make(ConnectionInterface::class);
+            $db->flushQueryLog();
+            $db->enableQueryLog();
+            $response = $this->call('POST', '/api/dossiers/3/order', self::OWNER, ['section' => 'links', 'ids' => $ids]);
+            $queries = count($db->getQueryLog());
+            $db->disableQueryLog();
+
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertSame($ids, array_column($this->json($response)['data']['links'], 'id'));
+
+            return $queries;
+        };
+
+        $this->assertSame($count(2), $count(20));
+    }
+
+    #[Test]
     public function certificate_pictures_are_reencoded_as_webp(): void
     {
         $this->add('certificates', ['title' => 'Cert']);

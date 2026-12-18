@@ -13,6 +13,11 @@ import Timeline from './Timeline';
 import { monthLabel, LEVELS } from '../dates';
 
 const SECTIONS = ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to'];
+/** The admin's layout: the main column, then the sidebar; a module the admin hid is in neither. */
+const layout = () => {
+  const zones = app.forum.attribute('dossierLayout');
+  return zones ? [...zones.main, ...zones.sidebar] : SECTIONS;
+};
 const LINKED = { projects: 'projects.none', series: 'series.none', builds: 'builds.none' };
 
 /** Anthology lets the admin call a series a novel, a story or a book; Dossier's strings follow. */
@@ -125,7 +130,7 @@ export default class DossierPage extends UserPage {
             <p className="DossierPage-message">{t('page.empty')}</p>
           )
         ) : (
-          SECTIONS.map((section) => this.section(section)).filter(Boolean)
+          layout().map((section) => this.section(section)).filter(Boolean)
         )}
       </div>
     );
