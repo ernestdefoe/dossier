@@ -187,7 +187,7 @@ class FieldTypes
      * An answer as readers see it: the stored value, and how it reads.
      *
      * @param list<string> $choices
-     * @return array{value: mixed, display: mixed, html?: string}|null
+     * @return array{value: mixed, display: mixed, html?: string, month?: bool, min?: float, max?: float}|null
      */
     public function present(Field $field, Value $value, array $choices): ?array
     {
@@ -200,11 +200,12 @@ class FieldTypes
             'number' => $value->value_num === null ? null : [
                 'value' => (float) $value->value_num,
                 'display' => trim(number_format((float) $value->value_num, (int) ($c['decimals'] ?? 0)).' '.($c['unit'] ?? '')),
-            ],
+                // A number with both bounds is drawn as a bar between them.
+            ] + (isset($c['min'], $c['max']) && $c['max'] > $c['min'] ? ['min' => (float) $c['min'], 'max' => (float) $c['max']] : []),
             'dropdown' => isset($labels[$value->value_text]) ? ['value' => $value->value_text, 'display' => $labels[$value->value_text]] : null,
             'multi' => ($kept = array_values(array_filter($choices, fn ($k) => isset($labels[$k])))) ? ['value' => $kept, 'display' => array_map(fn ($k) => $labels[$k], $kept)] : null,
             'checkbox' => $value->value_num !== null && (float) $value->value_num > 0 ? ['value' => true, 'display' => $c['label'] ?? $field->name] : null,
-            'date' => $value->value_date ? ['value' => $value->value_date->toDateString(), 'display' => $value->value_date->toDateString()] : null,
+            'date' => $value->value_date ? ['value' => $value->value_date->toDateString(), 'display' => $value->value_date->toDateString(), 'month' => ! empty($c['month'])] : null,
             'url' => $value->value_text === null ? null : ['value' => $value->value_text, 'display' => preg_replace('#^https?://(www\.)?#', '', rtrim($value->value_text, '/'))],
             default => null,
         };

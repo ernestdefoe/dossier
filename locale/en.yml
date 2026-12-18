@@ -74,6 +74,21 @@ ernestdefoe-dossier:
       certificates: Certificates and achievements
       links: Links
       open_to: Open to
+      fields: Profile
+    fields:
+      modal_title: Your profile
+      required: (required)
+      none_picked: Not set
+      narrow_for: "Who can see your {name}"
+      pattern_mismatch: This doesn't have the format this field asks for.
+      levels:
+        everyone: Everyone
+        members: Members
+        staff: Staff only
+        owner: Only me
+      nudge_title: Finish your profile
+      nudge_text: "Still to fill in: {fields}."
+      nudge_button: Fill it in
     visibility:
       label: Who can see this
       label_for: "Who can see {section}"
@@ -237,6 +252,100 @@ ernestdefoe-dossier:
       view: View dossiers
       have: Have a dossier
       edit_any: Edit any dossier
+      see_staff_fields: See staff-only profile fields
+    fields:
+      heading: Profile fields
+      help: Fields every member can fill in on their dossier, in the order shown here. Each one can be shown to everyone, to members, to staff or only to the member.
+      new: New field
+      empty_title: No profile fields yet
+      empty_text: Add a gamertag, a platform, a rank, a channel link or anything else your members should be able to show.
+      edit: "Edit {name}"
+      delete: "Delete {name}"
+      move_up: "Move {name} up"
+      move_down: "Move {name} down"
+      delete_confirm: "Delete the field {name}?"
+      delete_confirm_answers: "Delete the field {name}? {count, plural, one {# member's answer is} other {# members' answers are}} deleted with it, and can't be brought back."
+      answers: "{count, plural, =0 {no answers yet} one {# answer} other {# answers}}"
+      staff_edit: filled in by staff
+      groups_only: "{count, plural, one {one group only} other {# groups only}}"
+      required_nudge: nudged
+      required_posting: needed before posting
+      types:
+        text: Text
+        textarea: Long text
+        number: Number
+        dropdown: Dropdown
+        multi: Multi-select
+        checkbox: Checkbox
+        date: Date
+        url: Link
+      levels:
+        everyone: Everyone
+        members: Members
+        staff: Staff
+        owner: Only the member
+      modal:
+        new_title: New profile field
+        edit_title: "Edit {name}"
+        type: Type
+        type_locked: Members have answered this field, so its type and key can't change.
+        name: Name
+        key: Key
+        key_help: Lowercase letters, numbers and _, starting with a letter. Fixed once members answer.
+        help: Help text
+        icon: Icon
+        icon_help: A Font Awesome class, such as fas fa-gamepad.
+        visibility: Who can see it
+        visibility_help: Staff means anyone with "See staff-only profile fields". Whoever can edit any dossier sees every field.
+        required: Required
+        required_options:
+          none: Not required
+          nudge: Remind the member
+          posting: Needed before posting
+        required_help_none: Members can leave it empty.
+        required_help_nudge: Members see "Finish your profile" on their dossier until they fill it in.
+        required_help_posting: Members can't start a discussion or reply until they fill it in.
+        edit_by: Who fills it in
+        edit_by_options:
+          owner: The member
+          staff: Staff only
+        narrow: Member's choice
+        narrow_label: Members may show their answer to fewer people
+        groups: Only for these groups
+        groups_help: Leave all unticked to give the field to every member.
+        max_length: Longest answer (characters)
+        prefix: Shown before the answer
+        placeholder: Placeholder
+        pattern: Pattern (regular expression)
+        pattern_help: "Optional. Written without slashes, for example ^[A-Za-z0-9_]'{'3,16'}'$. Patterns that could take too long to check are refused when you save."
+        pattern_message: Message when an answer doesn't match
+        try_it: Try it
+        tester_idle: Type an answer to test the pattern.
+        tester_match: Matches
+        tester_miss: Doesn't match
+        tester_invalid: This pattern doesn't work yet.
+        markdown_help: "Members can use **bold**, *italic*, links and lists. Nothing else is formatted."
+        min: Lowest
+        max: Highest
+        decimals: Decimal places
+        unit: Unit
+        options: Options
+        options_help: Renaming an option keeps the answers that picked it.
+        option_label: "Option {number}"
+        option_up: Move up
+        option_remove: Remove option
+        option_add: Add option
+        min_picks: Fewest picks
+        max_picks: Most picks
+        checkbox_label: Text shown when ticked
+        checkbox_help: Leave empty to show the field's name.
+        month: Precision
+        month_label: Month and year only
+        earliest: Earliest date
+        latest: Latest date
+        domains: Allowed sites
+        domains_help: Separate with commas. Leave empty to allow any https:// link.
+        save: Save field
     open_to:
       heading: Open to
       help: The chips members can pick to say what they're open to. Leave a built-in one's name empty to use the translated name. Removing a chip hides it on every dossier.

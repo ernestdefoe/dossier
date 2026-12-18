@@ -3,13 +3,23 @@ import { Admin } from 'flarum/common/extenders';
 import ExtensionPage from 'flarum/admin/components/ExtensionPage';
 import CatalogueEditor from './CatalogueEditor';
 import OpenToEditor from './OpenToEditor';
+import FieldsEditor from './fields/FieldsEditor';
 import { t } from './util';
 
-/** Settings, the "Open to" chips, the skill catalogue, then permissions. */
+/** Settings, the custom profile fields, the "Open to" chips, the skill catalogue, then permissions. */
 class DossierPage extends ExtensionPage {
   sections(vnode) {
     const items = super.sections(vnode);
     items.setPriority('content', 40);
+    items.add(
+      'fields',
+      <div className="ExtensionPage-settings DossierAdmin-section">
+        <div className="container">
+          <FieldsEditor />
+        </div>
+      </div>,
+      35
+    );
     items.add(
       'openTo',
       <div className="ExtensionPage-settings DossierAdmin-section">
@@ -65,5 +75,10 @@ export const extend = [
       90
     )
     .permission(() => ({ icon: 'fas fa-id-card', label: t('permissions.have'), permission: 'ernestdefoe-dossier.have' }), 'start', 90)
-    .permission(() => ({ icon: 'fas fa-user-edit', label: t('permissions.edit_any'), permission: 'ernestdefoe-dossier.editAny' }), 'moderate', 90),
+    .permission(() => ({ icon: 'fas fa-user-edit', label: t('permissions.edit_any'), permission: 'ernestdefoe-dossier.editAny' }), 'moderate', 90)
+    .permission(
+      () => ({ icon: 'fas fa-user-shield', label: t('permissions.see_staff_fields'), permission: 'ernestdefoe-dossier.seeStaffFields' }),
+      'moderate',
+      89
+    ),
 ];

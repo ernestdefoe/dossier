@@ -157,3 +157,203 @@
 .DossierAdmin-category .FormControl {
   background: var(--body-bg);
 }
+
+// ── Custom profile fields (2.0) ─────────────────────────────────────────────
+// The kit's mixins, namespaced: every extension's LESS compiles in one parse, so only the pieces called print.
+#edkit-Dossier {
+  @import "kit/base";
+  @import "kit/list";
+  @import "kit/pill";
+  @import "kit/empty";
+  @import "kit/form";
+}
+& {
+  #edkit-Dossier > .list(Dossier);
+  #edkit-Dossier > .pill(Dossier);
+  #edkit-Dossier > .empty(Dossier);
+  #edkit-Dossier > .form(Dossier);
+}
+
+.DossierAdmin-fieldsHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+
+  > div {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+}
+
+.DossierAdmin-fieldList {
+  max-width: 900px;
+  padding: 4px 16px;
+  border-radius: 12px;
+  background: var(--body-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.06);
+
+  .Dossier-ListRow-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+.DossierAdmin-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+  font-weight: 700;
+  font-size: 13px;
+  // The glyph keeps the text colour (readable in light and dark); the type's tint is the ring.
+  color: var(--text-color);
+  background: var(--control-bg);
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+}
+
+// A tint per type, turned from the forum's own colour so every theme keeps them apart.
+// Escaped: less.php can't parse relative colour syntax.
+@supports (color: hsl(from red h s l)) {
+  .DossierAdmin-glyph--number,
+  .DossierAdmin-glyph--checkbox {
+    box-shadow: ~"inset 0 0 0 2px hsl(from var(--primary-color) calc(h + 120) s l)";
+  }
+  .DossierAdmin-glyph--dropdown,
+  .DossierAdmin-glyph--url {
+    box-shadow: ~"inset 0 0 0 2px hsl(from var(--primary-color) calc(h + 200) s l)";
+  }
+  .DossierAdmin-glyph--multi,
+  .DossierAdmin-glyph--date {
+    box-shadow: ~"inset 0 0 0 2px hsl(from var(--primary-color) calc(h + 280) s l)";
+  }
+}
+
+.DossierFieldModal {
+  .Modal-body {
+    color: var(--text-color);
+  }
+
+  .Form-group {
+    margin-bottom: 14px;
+  }
+
+  fieldset {
+    margin: 0 0 12px;
+    padding: 12px 16px 4px;
+    border: 1px solid var(--control-bg);
+    border-radius: 12px;
+  }
+
+  legend {
+    padding: 0 6px;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+}
+
+.DossierFieldModal-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(~"min(150px, 100%)", 1fr));
+  gap: 8px;
+}
+
+.DossierFieldModal-type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--control-bg);
+  background: var(--body-bg);
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &.is-active {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 1px var(--primary-color);
+  }
+
+  &[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .DossierAdmin-glyph {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+}
+
+.DossierFieldModal-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(~"min(220px, 100%)", 1fr));
+  gap: 0 16px;
+}
+
+.DossierFieldModal-mono {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.DossierFieldModal-tester {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  .FormControl {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  // Words and a mark, in the text colour: never colour alone, and readable in every theme.
+  span {
+    font-weight: 600;
+    color: var(--text-color);
+  }
+
+  &--match span::before {
+    content: "✓ ";
+  }
+
+  &--miss span::before,
+  &--invalid span::before {
+    content: "✕ ";
+  }
+}
+
+.DossierFieldModal-options {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .FormControl {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.DossierFieldModal-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}

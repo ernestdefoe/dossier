@@ -12,7 +12,7 @@ import useStyles from '../styles';
 import Timeline from './Timeline';
 import { monthLabel, LEVELS } from '../dates';
 
-const SECTIONS = ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to'];
+const SECTIONS = ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to', 'fields'];
 /** The admin's layout: the main column, then the sidebar; a module the admin hid is in neither. */
 const layout = () => {
   const zones = app.forum.attribute('dossierLayout');
@@ -27,7 +27,7 @@ const VISIBILITY_ICONS = { everyone: 'fas fa-globe', members: 'fas fa-user-frien
 const LISTS = ['timeline', 'skills', 'languages', 'certificates', 'links'];
 
 /** Does the dossier hold anything at all (as this viewer sees it)? */
-export const isEmpty = (d) => !d.about && !(d.openTo || []).length && LISTS.every((key) => !(d[key] || []).length);
+export const isEmpty = (d) => !d.about && !(d.openTo || []).length && !(d.fields || []).length && LISTS.every((key) => !(d[key] || []).length);
 
 /**
  * Profile → Dossier: the member's professional profile, and the place they
@@ -116,6 +116,8 @@ export default class DossierPage extends UserPage {
           </div>
         ) : null}
 
+        {this.nudge(own)}
+
         {empty && !this.editing ? (
           d.canEdit ? (
             <div className="DossierEmpty DossierEmpty--cta">
@@ -147,6 +149,9 @@ export default class DossierPage extends UserPage {
       if (!(this.editing && key === 'about')) return null;
     }
 
+    // Custom fields: in edit mode only when this editor has some to fill in.
+    if (key === 'fields' && this.editing && !(d.customFields || []).some((field) => field.canEdit) && !data.length) return null;
+
     const filled = Array.isArray(data) ? data.length > 0 : !!data;
     if (!filled && !this.editing) return null;
 
@@ -162,6 +167,19 @@ export default class DossierPage extends UserPage {
   }
 
   sectionControls(key) {
+    // Each custom field has its own visibility, set by the admin (and narrowed by the member in the window).
+    if (key === 'fields') {
+      if (!(this.dossier.customFields || []).some((field) => field.canEdit)) return null;
+
+      return (
+        <div className="DossierSection-controls">
+          <Button className="Button Button--primary DossierSection-add" icon="fas fa-pen" onclick={() => this.open('FieldsModal')}>
+            {t('page.edit_section')}
+          </Button>
+        </div>
+      );
+    }
+
     const level = (this.dossier.visibility || {})[key] || 'everyone';
     const add = {
       about: () => this.open('AboutModal'),
@@ -202,6 +220,27 @@ export default class DossierPage extends UserPage {
             {key === 'builds' ? t('builds.pin') : key === 'about' || key === 'open_to' ? t('page.edit_section') : t('page.add')}
           </Button>
         ) : null}
+      </div>
+    );
+  }
+
+  /** "Finish your profile": the required fields the member hasn't filled in, on their own dossier. */
+  nudge(own) {
+    const missing = this.dossier.missingFields || [];
+    if (!own || !missing.length) return null;
+
+    const names = (this.dossier.customFields || []).filter((field) => missing.includes(field.key)).map((field) => field.name);
+
+    return (
+      <div className="DossierNudge" role="status">
+        <Icon name="fas fa-clipboard-check" className="DossierNudge-icon" />
+        <div className="DossierNudge-text">
+          <strong>{t('fields.nudge_title')}</strong>
+          <span>{t('fields.nudge_text', { fields: names.join(', ') })}</span>
+        </div>
+        <Button className="Button Button--primary" onclick={() => this.open('FieldsModal')}>
+          {t('fields.nudge_button')}
+        </Button>
       </div>
     );
   }
@@ -610,5 +649,79 @@ export default class DossierPage extends UserPage {
         ))}
       </ul>
     );
+  }
+
+  /** The admin's custom fields: a grid of answers, each drawn for its type. */
+  render_fields(fields) {
+    const wide = (field) => field.type === 'textarea' || field.type === 'multi';
+
+    return (
+      <dl className="DossierFields">
+        {fields.map((field) => (
+          <div className={`DossierField DossierField--${field.type}` + (wide(field) ? ' DossierField--wide' : '')} key={field.key}>
+            <dt className="DossierField-name">
+              {field.icon ? <Icon name={field.icon} className="DossierField-icon" /> : null}
+              {field.name}
+            </dt>
+            <dd className="DossierField-value">{this.fieldValue(field)}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
+  fieldValue(field) {
+    switch (field.type) {
+      case 'multi':
+        return (
+          <ul className="DossierChips-list">
+            {field.display.map((label) => (
+              <li className="DossierChip">{label}</li>
+            ))}
+          </ul>
+        );
+      case 'dropdown':
+        return <span className="DossierChip DossierChip--pick">{field.display}</span>;
+      case 'checkbox':
+        return (
+          <span className="DossierField-check">
+            <Icon name="fas fa-check" /> {field.display}
+          </span>
+        );
+      case 'textarea':
+        // Rendered on the server from light Markdown: bold, italic, http(s) links and lists, everything else escaped.
+        return <div className="DossierField-text">{m.trust(field.html)}</div>;
+      case 'url':
+        return (
+          <a className="DossierField-link" href={field.value} rel="nofollow ugc noopener" target="_blank">
+            {field.display}
+          </a>
+        );
+      case 'date':
+        return field.month ? monthLabel(field.value) : dayjs(field.value).format('LL');
+      case 'number':
+        if (field.min === undefined) return <span className="DossierField-number">{field.display}</span>;
+
+        return (
+          <div className="DossierField-meter">
+            <span className="DossierField-number">{field.display}</span>
+            <div
+              className="DossierField-track"
+              role="progressbar"
+              aria-label={field.name}
+              aria-valuemin={field.min}
+              aria-valuemax={field.max}
+              aria-valuenow={field.value}
+            >
+              <div
+                className="DossierField-fill"
+                style={{ width: `${Math.max(0, Math.min(100, ((field.value - field.min) / (field.max - field.min)) * 100))}%` }}
+              />
+            </div>
+          </div>
+        );
+      default:
+        return field.display;
+    }
   }
 }

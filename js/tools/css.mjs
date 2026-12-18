@@ -3,9 +3,12 @@
 // every page.
 import fs from 'node:fs';
 import less from 'less';
+import { fileURLToPath } from 'node:url';
 
-const source = fs.readFileSync(new URL('../../less/page.less', import.meta.url), 'utf8');
-const { css } = await less.render(source, { compress: true });
+const file = new URL('../../less/page.less', import.meta.url);
+const source = fs.readFileSync(file, 'utf8');
+// filename: so @import "kit/…" resolves next to page.less.
+const { css } = await less.render(source, { compress: true, filename: fileURLToPath(file) });
 
 // generated/ is not committed, so a fresh checkout makes it here.
 fs.mkdirSync(new URL('../generated/', import.meta.url), { recursive: true });

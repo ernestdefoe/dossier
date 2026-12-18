@@ -972,3 +972,207 @@
     white-space: nowrap;
   }
 }
+
+// ── Custom profile fields (2.0) ─────────────────────────────────────────────
+
+// The kit pieces the fields window uses. This file compiles on its own (js/tools/css.mjs), so core's
+// @phone comes from here; the namespace keeps the kit's mixins to the pieces called.
+@phone: ~"(max-width: 767px)";
+#edkit-Dossier {
+  @import "kit/base";
+  @import "kit/form";
+}
+& {
+  #edkit-Dossier > .form(Dossier);
+}
+
+.App .DossierFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(~"min(200px, 100%)", 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.App .DossierField {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: @radius;
+  background: var(--control-bg);
+  color: var(--text-color);
+
+  &--wide {
+    grid-column: ~"1 / -1";
+  }
+}
+
+.App .DossierField-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-color);
+}
+
+.App .DossierField-icon {
+  color: var(--primary-color);
+}
+
+.App .DossierField-value {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-color);
+  overflow-wrap: anywhere;
+
+  .DossierChips-list {
+    margin: 2px 0 0;
+  }
+}
+
+.App .DossierField--textarea .DossierField-value {
+  font-weight: 400;
+  line-height: 1.6;
+
+  p,
+  ul {
+    margin: 0 0 8px;
+  }
+
+  p:last-child,
+  ul:last-child {
+    margin-bottom: 0;
+  }
+}
+
+html:not(#x-hi) .App .DossierField-value a {
+  color: var(--primary-color);
+}
+
+.App .DossierField-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.App .DossierField-check .icon {
+  color: var(--primary-color);
+}
+
+.App .DossierChip--pick {
+  display: inline-flex;
+}
+
+// Chips on a field's tile stand on the page colour, so they read as chips on the tinted tile.
+.App .DossierField .DossierChip {
+  background: var(--body-bg);
+  color: var(--text-color);
+  border: 1px solid var(--control-bg);
+}
+
+.App .DossierField-track {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--body-bg);
+  overflow: hidden;
+}
+
+.App .DossierField-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary-color);
+}
+
+// "Finish your profile", on the member's own dossier.
+.App .DossierNudge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 @gap;
+  padding: 14px 16px;
+  border-radius: @radius;
+  border: 1px solid var(--primary-color);
+  background: var(--body-bg);
+  color: var(--text-color);
+}
+
+.App .DossierNudge-icon {
+  font-size: 20px;
+  color: var(--primary-color);
+}
+
+.App .DossierNudge-text {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    color: var(--text-color);
+  }
+}
+
+// The member's fields window. Small print in the text colour: core's muted greys fall under 4.5:1 here.
+.DossierFieldsModal-required {
+  font-weight: 400;
+  color: var(--text-color);
+}
+
+.DossierFieldsModal-prefixed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .FormControl {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.DossierFieldsModal-prefix,
+.DossierFieldsModal-unit {
+  flex: none;
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.DossierFieldsModal .checkbox {
+  color: var(--text-color);
+}
+
+.DossierFieldsModal-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.DossierFieldsModal-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--control-bg);
+  background: var(--body-bg);
+  color: var(--text-color);
+  cursor: pointer;
+
+  &.is-on {
+    border-color: var(--primary-color);
+    color: var(--text-color);
+    background: var(--control-bg);
+  }
+
+  input {
+    margin: 0;
+  }
+}
+
+.DossierFieldsModal-narrow {
+  display: block;
+  max-width: 220px;
+  margin-top: 8px;
+}
