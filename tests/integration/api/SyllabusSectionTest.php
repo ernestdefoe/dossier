@@ -3,9 +3,9 @@
 namespace ErnestDefoe\Dossier\Tests\integration\api;
 
 use Carbon\Carbon;
+use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
-use ErnestDefoe\Dossier\Tests\integration\Snapshots;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;

@@ -16,7 +16,7 @@ use ErnestDefoe\Dossier\Module\Timeline;
 
 /**
  * Every module a dossier is made of, in the order their content appears in a
- * dossier's answer. (The order on the page is the layout's.)
+ * dossier's answer. (The order on the page is the layout's.).
  */
 class Modules
 {
