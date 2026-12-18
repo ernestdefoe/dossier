@@ -22,8 +22,8 @@ final class Context
 
     public readonly Dossier $dossier;
 
-    /** @var Collection<string, Collection<int, Entry>>|null */
-    private ?Collection $entries = null;
+    /** @var array<string, Collection<int, Entry>>|null */
+    private ?array $entries = null;
 
     /** @var array<string, mixed> */
     private array $memo = [];
@@ -58,9 +58,10 @@ final class Context
             ->orderBy('position')
             ->orderBy('id')
             ->get()
-            ->groupBy('section');
+            ->groupBy('section')
+            ->all();
 
-        return $this->entries->get($section, new Collection());
+        return $this->entries[$section] ?? new Collection();
     }
 
     /**
