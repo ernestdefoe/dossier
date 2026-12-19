@@ -19,6 +19,13 @@ ernestdefoe-dossier:
     key_taken: Another field already uses this key.
     key_locked: The key and type can't change once members have answered.
     missing_fields: "Finish your profile before posting: {fields}."
+    required_field: "Fill in {name}."
+    layout_invalid: This layout couldn't be read.
+    layout_card_max: "A user card shows at most {max} fields."
+    layout_post_max: "A post header shows at most {max} fields."
+    layout_card_type: "{name} doesn't fit on a user card."
+    layout_post_type: "{name} doesn't fit in a post header."
+    invalid_order: This order doesn't match the dossier's sections.
     too_many: "Pick at most {max}."
     invalid_month: Pick a month and a year.
     end_before_start: The end comes before the start.

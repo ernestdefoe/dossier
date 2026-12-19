@@ -36,6 +36,11 @@ class Presenter
             $out[$module->field()] = $context->sees($module->key()) ? $module->present($context) : null;
         }
 
+        // The member's own order of the main column, only while the admin lets members reorder.
+        if ($this->layout->zones()['memberReorder'] && $context->dossier->layout) {
+            $out['order'] = array_values(array_intersect($context->dossier->layout, $this->layout->mainIds()));
+        }
+
         if ($context->canEdit) {
             $out['visibility'] = $context->dossier->visibilities();
 

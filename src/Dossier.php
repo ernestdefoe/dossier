@@ -18,6 +18,7 @@ use Flarum\Database\AbstractModel;
  * @property array<string, string>|null $visibility
  * @property list<int>|null $pinned_builds
  * @property list<string>|null $hidden_certificates
+ * @property list<string>|null $layout the member's own order of the main column
  * @property \Carbon\Carbon|null $updated_at
  */
 class Dossier extends AbstractModel
@@ -38,6 +39,7 @@ class Dossier extends AbstractModel
         'visibility' => 'array',
         'pinned_builds' => 'array',
         'hidden_certificates' => 'array',
+        'layout' => 'array',
         'updated_at' => 'datetime',
     ];
 

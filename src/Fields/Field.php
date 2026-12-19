@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $edit_by owner|staff
  * @property list<int>|null $group_ids
  * @property string $required none|nudge|posting
+ * @property bool $on_signup
+ * @property bool $searchable
  * @property int $position
  */
 class Field extends AbstractModel
@@ -28,6 +30,14 @@ class Field extends AbstractModel
 
     public const EDIT_BY = ['owner', 'staff'];
 
+    /** The types members can be found by: each is an indexed lookup, never a text search. */
+    public const SEARCHABLE = ['dropdown', 'multi', 'number', 'checkbox'];
+
+    /** The types that fit on a user card, and in a post's header (short, one line). */
+    public const CARD_TYPES = ['text', 'number', 'dropdown', 'multi', 'checkbox', 'date', 'url'];
+
+    public const POST_TYPES = ['text', 'number', 'dropdown', 'checkbox', 'date', 'url'];
+
     protected $table = 'dossier_fields';
 
     public $timestamps = true;
@@ -35,6 +45,8 @@ class Field extends AbstractModel
     protected $casts = [
         'config' => 'array',
         'member_may_narrow' => 'boolean',
+        'on_signup' => 'boolean',
+        'searchable' => 'boolean',
         'group_ids' => 'array',
         'position' => 'integer',
     ];

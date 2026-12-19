@@ -41,9 +41,13 @@ class FieldValues
     /** @return list<int> the member's group ids, read only when some field is limited to groups */
     public function groupsOf(User $owner): array
     {
-        return $this->fields->all()->contains(fn (Field $f) => (bool) $f->group_ids)
-            ? $owner->groups()->pluck('groups.id')->map(fn ($id) => (int) $id)->all()
-            : [];
+        if (! $this->fields->all()->contains(fn (Field $f) => (bool) $f->group_ids)) {
+            return [];
+        }
+
+        $groups = $owner->relationLoaded('groups') ? $owner->groups : $owner->groups()->get(['groups.id']);
+
+        return $groups->pluck('id')->map(fn ($id) => (int) $id)->all();
     }
 
     /**
@@ -56,20 +60,30 @@ class FieldValues
      */
     public function save(User $owner, User $actor, array $answers, array $levels): void
     {
-        $groups = $this->groupsOf($owner);
-        $rows = [];
-        $clear = [];
-        $choices = [];
-        $narrow = [];
+        $this->store($owner, $this->check($owner, $actor, $answers, $levels));
+    }
+
+    /**
+     * Checks a batch of answers and shapes them for {@see store()}. With no actor (sign-up) only
+     * the fields asked for at sign-up may be answered, and the member fills those in themself.
+     *
+     * @param array<string, mixed> $answers
+     * @param array<string, mixed> $levels
+     * @return array{rows: array<int, array<string, mixed>>, clear: list<int>, choices: array<int, list<string>>, narrow: array<int, string|null>}
+     */
+    public function check(User $owner, ?User $actor, array $answers, array $levels): array
+    {
+        $groups = $actor ? $this->groupsOf($owner) : [];
+        $batch = ['rows' => [], 'clear' => [], 'choices' => [], 'narrow' => []];
 
         foreach (array_unique([...array_keys($answers), ...array_keys($levels)]) as $key) {
             $field = is_string($key) ? $this->fields->byKey($key) : null;
 
-            if (! $field || ! $field->appliesTo($groups)) {
+            if (! $field || ($actor ? ! $field->appliesTo($groups) : ! SignupFields::asks($field))) {
                 $this->input->fail('fields.'.$key, 'unknown_field');
             }
 
-            if (! FieldGate::canEdit($field, $actor, $owner)) {
+            if ($actor && ! FieldGate::canEdit($field, $actor, $owner)) {
                 throw new PermissionDeniedException();
             }
 
@@ -78,26 +92,37 @@ class FieldValues
                 if ($level !== null && (! $field->member_may_narrow || ! in_array($level, FieldGate::LEVELS, true))) {
                     $this->input->fail('fieldVisibility.'.$key, 'invalid_visibility');
                 }
-                $narrow[$field->id] = $level;
+                $batch['narrow'][$field->id] = $level;
             }
 
             if (array_key_exists($key, $answers)) {
                 $stored = $this->types->value($field, $answers[$key]);
 
                 if ($stored === null) {
-                    $clear[] = $field->id;
+                    $batch['clear'][] = $field->id;
                     continue;
                 }
 
                 if (isset($stored['choices'])) {
-                    $choices[$field->id] = $stored['choices'];
+                    $batch['choices'][$field->id] = $stored['choices'];
                     unset($stored['choices']);
-                    $stored['value_text'] = null;
                 }
 
-                $rows[$field->id] = $stored + ['value_text' => null, 'value_long' => null, 'value_num' => null, 'value_date' => null];
+                $batch['rows'][$field->id] = $stored + ['value_text' => null, 'value_long' => null, 'value_num' => null, 'value_date' => null];
             }
         }
+
+        return $batch;
+    }
+
+    /**
+     * Stores a checked batch in a fixed number of queries however many fields it holds.
+     *
+     * @param array{rows: array<int, array<string, mixed>>, clear: list<int>, choices: array<int, list<string>>, narrow: array<int, string|null>} $batch
+     */
+    public function store(User $owner, array $batch): void
+    {
+        ['rows' => $rows, 'clear' => $clear, 'choices' => $choices, 'narrow' => $narrow] = $batch;
 
         $this->db->transaction(function () use ($owner, $rows, $clear, $choices, $narrow) {
             if ($clear) {

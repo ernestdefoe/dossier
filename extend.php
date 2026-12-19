@@ -9,6 +9,16 @@
 
 use ErnestDefoe\Dossier\Anthology;
 use ErnestDefoe\Dossier\Api;
+use ErnestDefoe\Dossier\Fields\Value;
+use ErnestDefoe\Dossier\Listener\SaveLayout;
+use ErnestDefoe\Dossier\Listener\SignupRequired;
+use ErnestDefoe\Dossier\Search\FieldFilter;
+use Flarum\Api\Endpoint;
+use Flarum\Api\Resource\PostResource;
+use Flarum\Search\Database\DatabaseSearchDriver;
+use Flarum\Settings\Event\Saving as SettingsSaving;
+use Flarum\User\Event\Saving as UserSaving;
+use Flarum\User\Search\UserSearcher;
 use ErnestDefoe\Dossier\Garage;
 use ErnestDefoe\Dossier\Gdpr;
 use ErnestDefoe\Dossier\Layout;
@@ -16,11 +26,8 @@ use ErnestDefoe\Dossier\Listener\DeleteDossier;
 use ErnestDefoe\Dossier\Listener\RequiredFields;
 use ErnestDefoe\Dossier\Projects;
 use ErnestDefoe\Dossier\Syllabus;
-use ErnestDefoe\Dossier\Visibility;
-use Flarum\Api\Context;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
-use Flarum\Api\Schema;
 use Flarum\Discussion\Event\Saving as DiscussionSaving;
 use Flarum\Extend;
 use Flarum\Foundation\Paths;
@@ -80,36 +87,35 @@ return [
         ->patch('/dossier-catalogue/skills/{id:\d+}', 'dossier.skills.update', Api\Admin\SaveSkill::class)
         ->delete('/dossier-catalogue/skills/{id:\d+}', 'dossier.skills.delete', Api\Admin\SaveSkill::class),
 
-    // Three booleans for the profile tab and editor; the actor's permissions are already loaded.
+    // The profile tab's permissions and the sign-up form's fields (Api\ForumFields).
     (new Extend\ApiResource(ForumResource::class))
-        ->fields(fn () => [
-            Schema\Boolean::make('canViewDossiers')
-                ->get(fn ($forum, Context $context) => $context->getActor()->hasPermission('ernestdefoe-dossier.view')),
-            Schema\Boolean::make('canHaveDossier')
-                ->get(fn ($forum, Context $context) => $context->getActor()->hasPermission('ernestdefoe-dossier.have')),
-            Schema\Boolean::make('canEditAnyDossier')
-                ->get(fn ($forum, Context $context) => $context->getActor()->hasPermission('ernestdefoe-dossier.editAny')),
-        ]),
+        ->fields(Api\ForumFields::class),
 
-    // Whether this viewer would find anything on the member's dossier: read
-    // from a column, no query. Only on a profile (GET /api/users/{id}), never
-    // in the user lists that discussions and posts carry.
+    // hasDossier, the card's and the post header's fields, and the sign-up answers (Api\UserFields).
     (new Extend\ApiResource(UserResource::class))
-        ->fields(fn () => [
-            Schema\Boolean::make('hasDossier')
-                ->visible(fn (User $user, Context $context) => $context->showing(UserResource::class))
-                ->get(function (User $user, Context $context) {
-                    $actor = $context->getActor();
-                    $reach = (int) $user->getAttribute('dossier_reach');
+        ->fields(Api\UserFields::class),
 
-                    return $reach > 0 && Visibility::canView($actor, $user) && $reach >= Visibility::rankFor($actor, $user);
-                }),
-        ]),
+    // The post header's answers, for every author on the page at once: one query for 1 post or 20.
+    // A discussion page loads its posts through the posts endpoint (filter[discussion], page[near]).
+    // The relation is limited to the fields the admin put in the post header, and is loaded only while
+    // there are any.
+    (new Extend\Model(User::class))
+        ->relationship('dossierPostValues', fn (User $user) => $user->hasMany(Value::class, 'user_id')
+            ->whereIn('field_id', array_map(fn ($field) => $field->id, resolve(Layout::class)->postFields()))),
+    (new Extend\ApiResource(PostResource::class))
+        ->endpoint([Endpoint\Index::class, Endpoint\Show::class], fn (Endpoint\Index|Endpoint\Show $endpoint) => $endpoint
+            ->eagerLoad(fn () => resolve(Layout::class)->postFields() ? ['user.dossierPostValues'] : [])),
+
+    // Members found by a searchable custom field: /api/users?filter[dossier]=platform:o-pc
+    (new Extend\SearchDriver(DatabaseSearchDriver::class))
+        ->addFilter(UserSearcher::class, FieldFilter::class),
 
     (new Extend\Event())
         ->listen(Deleting::class, DeleteDossier::class)
         ->listen(PostSaving::class, RequiredFields::class)
-        ->listen(DiscussionSaving::class, RequiredFields::class),
+        ->listen(DiscussionSaving::class, RequiredFields::class)
+        ->listen(UserSaving::class, SignupRequired::class)
+        ->listen(SettingsSaving::class, SaveLayout::class),
 
     // The admin's custom profile fields (admins only; members get theirs with the dossier).
     new Extend\ApiResource(Api\Resource\FieldResource::class),

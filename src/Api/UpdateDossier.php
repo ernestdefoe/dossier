@@ -8,6 +8,7 @@ use ErnestDefoe\Dossier\Event\Saved;
 use ErnestDefoe\Dossier\Fields\FieldValues;
 use ErnestDefoe\Dossier\FinishedBuilds;
 use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Layout;
 use ErnestDefoe\Dossier\Presenter;
 use ErnestDefoe\Dossier\Reach;
 use ErnestDefoe\Dossier\Settings;
@@ -18,7 +19,7 @@ use Psr\Http\Message\ServerRequestInterface;
 /** PATCH /api/dossiers/{id}: About, open-to chips, section visibility, pinned builds, hidden Syllabus certificates and custom field answers. */
 class UpdateDossier extends Controller
 {
-    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds, protected Dispatcher $events, protected Reach $reach, protected FieldValues $fieldValues)
+    public function __construct(Presenter $presenter, protected Input $input, protected Settings $settings, protected FinishedBuilds $builds, protected Dispatcher $events, protected Reach $reach, protected FieldValues $fieldValues, protected Layout $layout)
     {
         parent::__construct($presenter);
     }
@@ -59,6 +60,18 @@ class UpdateDossier extends Controller
         // before anything is stored, so a field the actor may not edit refuses the whole save.
         if (isset($body['fields']) || isset($body['fieldVisibility'])) {
             $this->fieldValues->save($owner, $actor, is_array($body['fields'] ?? null) ? $body['fields'] : [], is_array($body['fieldVisibility'] ?? null) ? $body['fieldVisibility'] : []);
+        }
+
+        // The member's own order of the main column, when the admin lets members reorder: the admin's items only, each once.
+        if (array_key_exists('order', $body)) {
+            if (! $this->layout->zones()['memberReorder']) {
+                $this->input->fail('order', 'invalid_order');
+            }
+            $order = is_array($body['order']) ? array_values(array_unique(array_filter($body['order'], 'is_string'))) : [];
+            if (array_diff($order, $this->layout->mainIds())) {
+                $this->input->fail('order', 'invalid_order');
+            }
+            $changes['layout'] = $order ?: null;
         }
 
         foreach ($changes as $key => $value) {

@@ -153,6 +153,8 @@ class FieldResource extends AbstractDatabaseResource
                     $f->group_ids = $ids ? Group::query()->whereIn('id', $ids)->whereNotIn('id', [Group::GUEST_ID, Group::MEMBER_ID])->pluck('id')->map(fn ($id) => (int) $id)->all() ?: null : null;
                 }),
             Schema\Str::make('required')->writable()->in(Field::REQUIRED),
+            Schema\Boolean::make('onSignup')->property('on_signup')->writable(),
+            Schema\Boolean::make('searchable')->writable(),
             Schema\Integer::make('position'),
             Schema\Integer::make('answerCount')->get(fn (Field $f) => (int) $f->getAttribute('values_count')),
         ];
