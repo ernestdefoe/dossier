@@ -159,6 +159,7 @@ class ZonesTest extends TestCase
         $one = [$count(null), $count(23), $count(1)];
         $this->assertSame(1, collect($this->json($this->posts(23))['included'])->where('type', 'users')->filter(fn ($u) => ! empty($u['attributes']['dossierPost']))->count());
 
+        $this->database()->table('discussions')->update(['first_post_id' => null, 'last_post_id' => null]);
         $this->database()->table('posts')->delete();
         $this->database()->table('discussions')->delete();
         $this->discussion(range(3, 22));
@@ -267,9 +268,11 @@ class ZonesTest extends TestCase
     private function discussion(array $authors): void
     {
         $now = Carbon::now();
-        $this->database()->table('discussions')->insert(['id' => 1, 'title' => 'Squad up', 'slug' => 'squad-up', 'created_at' => $now, 'user_id' => $authors[0], 'first_post_id' => 1, 'last_post_id' => count($authors), 'comment_count' => count($authors), 'participant_count' => count($authors), 'last_posted_at' => $now, 'last_posted_user_id' => end($authors), 'is_private' => 0]);
+        $this->database()->table('discussions')->insert(['id' => 1, 'title' => 'Squad up', 'slug' => 'squad-up', 'created_at' => $now, 'user_id' => $authors[0], 'first_post_id' => null, 'last_post_id' => null, 'comment_count' => count($authors), 'participant_count' => count($authors), 'last_posted_at' => $now, 'last_posted_user_id' => end($authors), 'is_private' => 0]);
         foreach ($authors as $i => $author) {
             $this->database()->table('posts')->insert(['id' => $i + 1, 'discussion_id' => 1, 'number' => $i + 1, 'created_at' => $now, 'user_id' => $author, 'type' => 'comment', 'content' => '<t><p>Hi</p></t>', 'is_private' => 0]);
         }
+        // The posts first, then the discussion's pointers to them (the foreign keys hold on MySQL and PostgreSQL).
+        $this->database()->table('discussions')->where('id', 1)->update(['first_post_id' => 1, 'last_post_id' => count($authors)]);
     }
 }
