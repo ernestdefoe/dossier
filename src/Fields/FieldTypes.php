@@ -99,88 +99,119 @@ class FieldTypes
             return null;
         }
 
-        switch ($field->type) {
-            case 'text':
-                $text = $this->input->line($in, (int) ($c['max'] ?? 100), $key);
-                if ($text !== null && isset($c['pattern'])) {
-                    $ok = SafeRegex::matches($c['pattern'], $text);
-                    if ($ok === null) {
-                        $this->input->fail($key, 'pattern_unchecked');
-                    }
-                    if ($ok === false) {
-                        throw new ValidationException([$key => $c['patternMessage'] ?? $this->input->translate('pattern_mismatch')]);
-                    }
-                }
+        return match ($field->type) {
+            'text' => $this->text($field, $c, $in, $key),
+            'textarea' => ($t = $this->input->text($in, (int) ($c['max'] ?? 1000), $key)) === null ? null : ['value_long' => $t],
+            'number' => $this->number($c, $in, $key),
+            'dropdown' => is_string($in) && in_array($in, array_column($c['options'] ?? [], 'key'), true) ? ['value_text' => $in] : $this->input->fail($key, 'invalid_option'),
+            'multi' => $this->multi($c, $in, $key),
+            'checkbox' => in_array($in, [true, 1, '1'], true) ? ['value_num' => '1'] : $this->input->fail($key, 'invalid'),
+            'date' => $this->date($c, $in, $key),
+            'url' => $this->url($c, $in, $key),
+            default => null,
+        };
+    }
 
-                return $text === null ? null : ['value_text' => $text];
+    /**
+     * One line, checked against the admin's pattern under {@see SafeRegex}'s caps.
+     *
+     * @param array<string, mixed> $c
+     * @return array{value_text: string}|null
+     */
+    private function text(Field $field, array $c, mixed $in, string $key): ?array
+    {
+        $text = $this->input->line($in, (int) ($c['max'] ?? 100), $key);
 
-            case 'textarea':
-                $text = $this->input->text($in, (int) ($c['max'] ?? 1000), $key);
-
-                return $text === null ? null : ['value_long' => $text];
-
-            case 'number':
-                if (! is_numeric($in)) {
-                    $this->input->fail($key, 'not_a_number');
-                }
-                $decimals = (int) ($c['decimals'] ?? 0);
-                $number = (float) $in;
-                if ($decimals === 0 && floor($number) !== $number) {
-                    $this->input->fail($key, 'whole_number');
-                }
-                $number = round($number, $decimals);
-                if ((isset($c['min']) && $number < $c['min']) || (isset($c['max']) && $number > $c['max']) || abs($number) >= 1e15) {
-                    $this->input->fail($key, 'out_of_range', ['min' => $c['min'] ?? '−∞', 'max' => $c['max'] ?? '∞']);
-                }
-
-                return ['value_num' => number_format($number, $decimals, '.', '')];
-
-            case 'dropdown':
-                if (! is_string($in) || ! in_array($in, array_column($c['options'] ?? [], 'key'), true)) {
-                    $this->input->fail($key, 'invalid_option');
-                }
-
-                return ['value_text' => $in];
-
-            case 'multi':
-                $keys = array_column($c['options'] ?? [], 'key');
-                $picked = is_array($in) ? array_values(array_unique(array_filter($in, 'is_string'))) : [];
-                if (! $picked || array_diff($picked, $keys) || count($picked) !== count(is_array($in) ? $in : [0])) {
-                    $this->input->fail($key, 'invalid_option');
-                }
-                if (count($picked) < (int) ($c['minPicks'] ?? 0) || count($picked) > (int) ($c['maxPicks'] ?? self::MAX_OPTIONS)) {
-                    $this->input->fail($key, 'picks', ['min' => (int) ($c['minPicks'] ?? 1), 'max' => (int) ($c['maxPicks'] ?? self::MAX_OPTIONS)]);
-                }
-
-                return ['choices' => $picked];
-
-            case 'checkbox':
-                if ($in !== true && $in !== 1 && $in !== '1') {
-                    $this->input->fail($key, 'invalid');
-                }
-
-                return ['value_num' => '1'];
-
-            case 'date':
-                $day = $this->day(is_string($in) && preg_match('/^\d{4}-\d{2}$/', $in) ? "$in-01" : $in);
-                if ($day === null || (isset($c['min']) && $day < $c['min']) || (isset($c['max']) && $day > $c['max'])) {
-                    $this->input->fail($key, 'invalid_date');
-                }
-
-                return ['value_date' => ! empty($c['month']) ? substr($day, 0, 8).'01' : $day];
-
-            case 'url':
-                $url = is_string($in) && mb_strlen($in) <= 255 ? Url::safe(trim($in)) : null;
-                $host = $url ? strtolower((string) parse_url($url, PHP_URL_HOST)) : '';
-                $allowed = $c['domains'] ?? [];
-                if ($url === null || ($allowed && ! array_filter($allowed, fn (string $d) => $host === $d || str_ends_with($host, ".$d")))) {
-                    $this->input->fail($key, $url === null ? 'invalid_url' : 'url_domain', ['domains' => implode(', ', $allowed)]);
-                }
-
-                return ['value_text' => $url];
+        if ($text !== null && isset($c['pattern'])) {
+            $ok = SafeRegex::matches($c['pattern'], $text);
+            if ($ok === null) {
+                $this->input->fail($key, 'pattern_unchecked');
+            }
+            if ($ok === false) {
+                throw new ValidationException([$key => $c['patternMessage'] ?? $this->input->translate('pattern_mismatch')]);
+            }
         }
 
-        return null;
+        return $text === null ? null : ['value_text' => $text];
+    }
+
+    /**
+     * @param array<string, mixed> $c
+     * @return array{value_num: string}
+     */
+    private function number(array $c, mixed $in, string $key): array
+    {
+        if (! is_numeric($in)) {
+            $this->input->fail($key, 'not_a_number');
+        }
+
+        $decimals = (int) ($c['decimals'] ?? 0);
+        $number = (float) $in;
+        if ($decimals === 0 && floor($number) !== $number) {
+            $this->input->fail($key, 'whole_number');
+        }
+
+        $number = round($number, $decimals);
+        if ((isset($c['min']) && $number < $c['min']) || (isset($c['max']) && $number > $c['max']) || abs($number) >= 1e15) {
+            $this->input->fail($key, 'out_of_range', ['min' => $c['min'] ?? '−∞', 'max' => $c['max'] ?? '∞']);
+        }
+
+        return ['value_num' => number_format($number, $decimals, '.', '')];
+    }
+
+    /**
+     * @param array<string, mixed> $c
+     * @return array{choices: list<string>}
+     */
+    private function multi(array $c, mixed $in, string $key): array
+    {
+        $picked = is_array($in) ? array_values(array_unique(array_filter($in, 'is_string'))) : [];
+
+        if (! $picked || array_diff($picked, array_column($c['options'] ?? [], 'key')) || count($picked) !== count(is_array($in) ? $in : [0])) {
+            $this->input->fail($key, 'invalid_option');
+        }
+
+        if (count($picked) < (int) ($c['minPicks'] ?? 0) || count($picked) > (int) ($c['maxPicks'] ?? self::MAX_OPTIONS)) {
+            $this->input->fail($key, 'picks', ['min' => (int) ($c['minPicks'] ?? 1), 'max' => (int) ($c['maxPicks'] ?? self::MAX_OPTIONS)]);
+        }
+
+        return ['choices' => $picked];
+    }
+
+    /**
+     * A day, or the first of a month for a month-only field ("YYYY-MM" is taken as that month).
+     *
+     * @param array<string, mixed> $c
+     * @return array{value_date: string}
+     */
+    private function date(array $c, mixed $in, string $key): array
+    {
+        $day = $this->day(is_string($in) && preg_match('/^\d{4}-\d{2}$/', $in) ? "$in-01" : $in);
+
+        if ($day === null || (isset($c['min']) && $day < $c['min']) || (isset($c['max']) && $day > $c['max'])) {
+            $this->input->fail($key, 'invalid_date');
+        }
+
+        return ['value_date' => ! empty($c['month']) ? substr($day, 0, 8).'01' : $day];
+    }
+
+    /**
+     * An http(s) address, on one of the admin's sites when there is a list.
+     *
+     * @param array<string, mixed> $c
+     * @return array{value_text: string}
+     */
+    private function url(array $c, mixed $in, string $key): array
+    {
+        $url = is_string($in) && mb_strlen($in) <= 255 ? Url::safe(trim($in)) : null;
+        $host = $url ? strtolower((string) parse_url($url, PHP_URL_HOST)) : '';
+        $allowed = $c['domains'] ?? [];
+
+        if ($url === null || ($allowed && ! array_filter($allowed, fn (string $d) => $host === $d || str_ends_with($host, ".$d")))) {
+            $this->input->fail($key, $url === null ? 'invalid_url' : 'url_domain', ['domains' => implode(', ', $allowed)]);
+        }
+
+        return ['value_text' => $url];
     }
 
     /**

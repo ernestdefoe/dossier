@@ -3,6 +3,7 @@
 namespace ErnestDefoe\Dossier\Fields;
 
 use Flarum\Database\AbstractModel;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A member's answer to a custom field.
@@ -29,4 +30,20 @@ class Value extends AbstractModel
         'user_id' => 'integer',
         'value_date' => 'date',
     ];
+
+    /**
+     * Deletes the answers a query selects and the options ticked in them: two statements (three to
+     * read the ids), here as well as by foreign key, which SQLite only enforces when it is switched on.
+     *
+     * @param Builder<Value> $answers
+     */
+    public static function purge(Builder $answers): void
+    {
+        $ids = (clone $answers)->pluck('id')->all();
+
+        if ($ids) {
+            $answers->getConnection()->table(self::CHOICES)->whereIn('value_id', $ids)->delete();
+            static::query()->whereIn('id', $ids)->delete();
+        }
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Dossier\Fields;
 
+use Composer\InstalledVersions;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use s9e\TextFormatter\Configurator;
 use s9e\TextFormatter\Parser;
@@ -16,7 +17,8 @@ use s9e\TextFormatter\Renderer;
  */
 class LiteText
 {
-    private const CACHE_KEY = 'ernestdefoe-dossier.lite-text.v1';
+    /** Followed by s9e's version, so an upgrade of the library builds the formatter again. */
+    private const CACHE_KEY = 'ernestdefoe-dossier.lite-text.v1.';
 
     private const TAGS = ['EM', 'STRONG', 'URL', 'LIST', 'LI'];
 
@@ -29,7 +31,8 @@ class LiteText
 
     public function render(string $text): string
     {
-        $formatter = $this->formatter ??= $this->cache->rememberForever(self::CACHE_KEY, fn () => $this->build());
+        $key = self::CACHE_KEY.(InstalledVersions::getVersion('s9e/text-formatter') ?? 'unknown');
+        $formatter = $this->formatter ??= $this->cache->rememberForever($key, fn () => $this->build());
 
         return $formatter['renderer']->render($formatter['parser']->parse($text));
     }

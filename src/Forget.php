@@ -30,11 +30,7 @@ class Forget
         $skills = Entry::query()->where('user_id', $id)->whereNotNull('skill_id')->pluck('skill_id')->all();
         Entry::query()->where('user_id', $id)->delete();
         Dossier::query()->where('user_id', $id)->delete();
-        $answers = Value::query()->where('user_id', $id)->pluck('id')->all();
-        if ($answers) {
-            $user->getConnection()->table(Value::CHOICES)->whereIn('value_id', $answers)->delete();
-            Value::query()->whereIn('id', $answers)->delete();
-        }
+        Value::purge(Value::query()->where('user_id', $id));
         Skill::query()->where('created_by', $id)->update(['created_by' => null]);
 
         foreach ($skills as $skill) {

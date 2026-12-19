@@ -126,9 +126,7 @@ class FieldValues
 
         $this->db->transaction(function () use ($owner, $rows, $clear, $choices, $narrow) {
             if ($clear) {
-                $ids = Value::query()->where('user_id', $owner->id)->whereIn('field_id', $clear)->pluck('id')->all();
-                $this->db->table(Value::CHOICES)->whereIn('value_id', $ids ?: [0])->delete();
-                Value::query()->whereIn('id', $ids ?: [0])->delete();
+                Value::purge(Value::query()->where('user_id', $owner->id)->whereIn('field_id', $clear));
             }
 
             $now = Carbon::now();

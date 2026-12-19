@@ -50,22 +50,45 @@ class DossierData extends Type
             ->orderBy('dossier_entries.position')
             ->orderBy('dossier_entries.id')
             ->get(['dossier_entries.*', 'dossier_skills.name as skill_name']);
+        $fields = $this->fields();
 
-        // Custom field answers by field name, ticked options as their labels: two more queries.
-        $answers = Value::query()
-            ->join('dossier_fields', 'dossier_fields.id', '=', 'dossier_values.field_id')
-            ->where('dossier_values.user_id', $this->user->id)
-            ->orderBy('dossier_fields.position')
-            ->get(['dossier_values.*', 'dossier_fields.name as field_name', 'dossier_fields.type as field_type', 'dossier_fields.config as field_config']);
-        $ticked = [];
-        foreach ($answers->isEmpty() ? [] : $this->user->getConnection()->table(Value::CHOICES)->whereIn('value_id', $answers->pluck('id')->all())->orderBy('position')->get() as $row) {
-            $ticked[(int) $row->value_id][] = (string) $row->option_key;
-        }
-
-        if (! $dossier && $entries->isEmpty() && $answers->isEmpty()) {
+        if (! $dossier && $entries->isEmpty() && ! $fields) {
             return null;
         }
 
+        [$list, $files] = $this->entries($entries);
+
+        return [
+            ['dossier/profile.json' => $this->encodeForExport(['profile' => $dossier ? $this->profile($dossier) : null, 'entries' => $list, 'fields' => $fields])],
+            ...$files,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function profile(Dossier $dossier): array
+    {
+        return [
+            'headline' => $dossier->headline,
+            'role' => $dossier->role,
+            'bio' => $dossier->bio,
+            'specializations' => $dossier->specializations ?? [],
+            'interests' => $dossier->interests ?? [],
+            'open_to' => $dossier->open_to ?? [],
+            'visibility' => $dossier->visibilities(),
+            'pinned_builds' => $dossier->pinned_builds ?? [],
+            'hidden_certificates' => $dossier->hidden_certificates ?? [],
+            'updated_at' => $dossier->updated_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Every entry, with its skill's name and, for a certificate, its picture as a file of the export.
+     *
+     * @param iterable<Entry> $entries
+     * @return array{0: list<array<string, mixed>>, 1: list<array<string, string>>}
+     */
+    private function entries(iterable $entries): array
+    {
         $images = new Images($this->factory);
         $files = [];
         $list = [];
@@ -86,23 +109,31 @@ class DossierData extends Type
             ]) + $entry->data + ['created_at' => $entry->created_at?->toIso8601String(), 'updated_at' => $entry->updated_at?->toIso8601String()];
         }
 
-        $profile = $dossier ? [
-            'headline' => $dossier->headline,
-            'role' => $dossier->role,
-            'bio' => $dossier->bio,
-            'specializations' => $dossier->specializations ?? [],
-            'interests' => $dossier->interests ?? [],
-            'open_to' => $dossier->open_to ?? [],
-            'visibility' => $dossier->visibilities(),
-            'pinned_builds' => $dossier->pinned_builds ?? [],
-            'hidden_certificates' => $dossier->hidden_certificates ?? [],
-            'updated_at' => $dossier->updated_at?->toIso8601String(),
-        ] : null;
+        return [$list, $files];
+    }
 
-        $fields = [];
-        foreach ($answers as $answer) {
+    /**
+     * Custom field answers by field name, ticked options as their labels: one query, two with multi-selects.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function fields(): array
+    {
+        $answers = Value::query()
+            ->join('dossier_fields', 'dossier_fields.id', '=', 'dossier_values.field_id')
+            ->where('dossier_values.user_id', $this->user->id)
+            ->orderBy('dossier_fields.position')
+            ->get(['dossier_values.*', 'dossier_fields.name as field_name', 'dossier_fields.type as field_type', 'dossier_fields.config as field_config']);
+        $ticked = [];
+
+        foreach ($answers->isEmpty() ? [] : $this->user->getConnection()->table(Value::CHOICES)->whereIn('value_id', $answers->pluck('id')->all())->orderBy('position')->get() as $row) {
+            $ticked[(int) $row->value_id][] = (string) $row->option_key;
+        }
+
+        return $answers->map(function (Value $answer) use ($ticked) {
             $labels = array_column(json_decode((string) $answer->getAttribute('field_config'), true)['options'] ?? [], 'label', 'key');
-            $fields[] = [
+
+            return [
                 'field' => $answer->getAttribute('field_name'),
                 'answer' => match ($answer->getAttribute('field_type')) {
                     'multi' => array_map(fn ($k) => $labels[$k] ?? $k, $ticked[$answer->id] ?? []),
@@ -111,12 +142,7 @@ class DossierData extends Type
                 },
                 'visibility' => $answer->visibility,
             ];
-        }
-
-        return [
-            ['dossier/profile.json' => $this->encodeForExport(['profile' => $profile, 'entries' => $list, 'fields' => $fields])],
-            ...$files,
-        ];
+        })->values()->all();
     }
 
     public function anonymize(): void

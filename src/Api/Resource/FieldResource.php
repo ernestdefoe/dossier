@@ -127,9 +127,7 @@ class FieldResource extends AbstractDatabaseResource
     public function deleting(object $model, OriginalContext $context): void
     {
         /** @var Field $model */
-        $answers = Value::query()->where('field_id', $model->id);
-        $model->getConnection()->table(Value::CHOICES)->whereIn('value_id', (clone $answers)->select('id'))->delete();
-        $answers->delete();
+        Value::purge(Value::query()->where('field_id', $model->id));
     }
 
     public function deleted(object $model, OriginalContext $context): void
