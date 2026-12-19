@@ -44,7 +44,7 @@ class Reach
         if ($this->fields->all()->isNotEmpty()) {
             foreach (Value::query()->where('user_id', $owner->id)->get(['field_id', 'visibility']) as $value) {
                 $field = $this->fields->all()->firstWhere('id', $value->field_id);
-                if ($field && ($shown('fields') || $this->placed($field->key))) {
+                if ($field && ($shown('fields') || in_array($field->key, $this->layout->placedFields(), true))) {
                     $ranks[] = FieldGate::reach(FieldGate::levelOf($field, $value));
                 }
             }
@@ -58,17 +58,5 @@ class Reach
         }
 
         return $reach;
-    }
-
-    /** Whether the layout puts this field on its own or in a section (so it shows even with "fields" hidden). */
-    private function placed(string $key): bool
-    {
-        foreach ([...$this->layout->zones()['main'], ...$this->layout->zones()['sidebar']] as $item) {
-            if ($item === "field:$key" || (is_array($item) && in_array($key, $item['fields'], true))) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

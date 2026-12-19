@@ -5,7 +5,10 @@ namespace ErnestDefoe\Dossier\Listener;
 use ErnestDefoe\Dossier\Input;
 use ErnestDefoe\Dossier\Layout;
 use Flarum\Foundation\ValidationException;
+use ErnestDefoe\Dossier\Job\RecomputeReach;
+use Flarum\Settings\Event\Saved;
 use Flarum\Settings\Event\Saving;
+use Illuminate\Contracts\Queue\Queue;
 
 /**
  * The layout an admin saves is checked on the server (a card holds at most 4
@@ -14,7 +17,7 @@ use Flarum\Settings\Event\Saving;
  */
 class SaveLayout
 {
-    public function __construct(protected Layout $layout, protected Input $input)
+    public function __construct(protected Layout $layout, protected Input $input, protected Queue $queue)
     {
     }
 
@@ -31,5 +34,16 @@ class SaveLayout
         }
 
         $event->settings[Layout::KEY] = json_encode(['v' => 2] + $this->layout->normalize($event->settings[Layout::KEY]));
+    }
+
+    /**
+     * Once saved: modules hidden or shown, or fields given a place, change whether each dossier has
+     * something to show, so that is worked out again (queued).
+     */
+    public function saved(Saved $event): void
+    {
+        if (array_key_exists(Layout::KEY, $event->settings)) {
+            $this->queue->push(new RecomputeReach());
+        }
     }
 }

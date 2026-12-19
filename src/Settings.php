@@ -19,9 +19,6 @@ class Settings
     /** Finished builds a dossier shows; pins come out of these. */
     public const BUILDS_SHOWN = 6;
 
-    /** The chips a fresh install offers; their names come from the locale until the admin renames them. */
-    public const OPEN_TO_DEFAULT = '[{"id":"collaboration"},{"id":"mentoring"},{"id":"freelance"},{"id":"jobs"}]';
-
     public const BUILT_IN = ['collaboration', 'mentoring', 'freelance', 'jobs'];
 
     public function __construct(protected SettingsRepositoryInterface $settings, protected TranslatorInterface $translator)

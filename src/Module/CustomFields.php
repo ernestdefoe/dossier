@@ -7,6 +7,7 @@ use ErnestDefoe\Dossier\Fields\FieldGate;
 use ErnestDefoe\Dossier\Fields\Fields;
 use ErnestDefoe\Dossier\Fields\FieldTypes;
 use ErnestDefoe\Dossier\Fields\FieldValues;
+use ErnestDefoe\Dossier\Layout;
 
 /**
  * The admin's custom fields, as one module: every answer the viewer may see,
@@ -17,7 +18,7 @@ use ErnestDefoe\Dossier\Fields\FieldValues;
  */
 final class CustomFields extends BaseModule
 {
-    public function __construct(private readonly Fields $fields, private readonly FieldValues $values, private readonly FieldTypes $types)
+    public function __construct(private readonly Fields $fields, private readonly FieldValues $values, private readonly FieldTypes $types, private readonly Layout $layout)
     {
     }
 
@@ -90,12 +91,21 @@ final class CustomFields extends BaseModule
         return ['customFields' => $editor, 'missingFields' => $missing];
     }
 
-    /** @return list<Field> the fields this member has */
+    /**
+     * The fields this member has. With the Profile module hidden, only those the layout places
+     * elsewhere: the rest show nowhere, so they aren't sent either.
+     *
+     * @return list<Field>
+     */
     private function mine(Context $context): array
     {
         $groups = $context->once('groups', fn () => $this->values->groupsOf($context->owner));
+        $placed = $this->layout->shown('fields') ? null : $this->layout->placedFields();
 
-        return $this->fields->all()->filter(fn (Field $f) => $f->appliesTo($groups))->values()->all();
+        return $this->fields->all()
+            ->filter(fn (Field $f) => $f->appliesTo($groups) && ($placed === null || in_array($f->key, $placed, true)))
+            ->values()
+            ->all();
     }
 
     /** @return array{values: \Illuminate\Support\Collection<int, \ErnestDefoe\Dossier\Fields\Value>, choices: array<int, list<string>>} */

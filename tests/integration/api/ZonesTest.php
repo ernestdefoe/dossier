@@ -234,6 +234,9 @@ class ZonesTest extends TestCase
         $this->assertSame([], $find('region:eu'));
         $this->assertSame([], $find('nope:1'));
         $this->assertSame([], $find('setup:x'));
+        // Any other operator on an option is no match, on every database (PostgreSQL refuses a NUL byte).
+        $this->assertSame([], $find('platform>=1'));
+        $this->assertSame([], $find('games<=1'));
         // A field limited to a group finds only members still in it.
         $this->database()->table('groups')->insert(['id' => 10, 'name_singular' => 'Clan', 'name_plural' => 'Clans', 'is_hidden' => 0]);
         $this->database()->table('group_user')->insert(['user_id' => 3, 'group_id' => 10]);
@@ -271,6 +274,48 @@ class ZonesTest extends TestCase
         // Turned off again: the member's order is kept but no longer used.
         $this->layout(['memberReorder' => false]);
         $this->assertArrayNotHasKey('order', $this->json($this->call('GET', '/api/dossiers/3'))['data']);
+    }
+
+    #[Test]
+    public function with_the_profile_module_hidden_fields_placed_elsewhere_still_show_and_the_rest_are_not_sent(): void
+    {
+        $this->gamingFields();
+        $this->answer(3, ['gamertag' => 'Owl', 'platform' => 'pc', 'rank' => 50]);
+        $this->assertSame(204, $this->layout(['main' => [['section' => 's-gaming', 'title' => 'Gaming', 'fields' => ['platform']], 'field:rank'], 'hidden' => ['fields']])->getStatusCode());
+
+        $dossier = $this->json($this->call('GET', '/api/dossiers/3', 4))['data'];
+        $this->assertSame(['platform', 'rank'], array_column($dossier['fields'], 'key'));
+        $this->assertSame(['platform', 'rank'], array_column($this->json($this->call('GET', '/api/dossiers/3', 3))['data']['customFields'], 'key'));
+    }
+
+    #[Test]
+    public function a_bad_order_refuses_the_save_before_any_answer_is_stored(): void
+    {
+        $this->gamingFields();
+        $this->layout(['memberReorder' => true]);
+
+        $response = $this->call('PATCH', '/api/dossiers/3', 3, ['fields' => ['gamertag' => 'Owl'], 'order' => ['nope']]);
+        $this->assertSame(422, $response->getStatusCode());
+        $this->assertSame(0, $this->database()->table('dossier_values')->count());
+    }
+
+    #[Test]
+    public function the_tab_follows_an_admin_change_to_who_sees_a_field_without_the_member_saving(): void
+    {
+        $this->field(['key' => 'gamertag', 'type' => 'text']);
+        $this->answer(3, ['gamertag' => 'Owl']);
+        $has = fn () => $this->json($this->call('GET', '/api/users/3'))['data']['attributes']['hasDossier'];
+        $this->assertTrue($has());
+
+        $id = $this->database()->table('dossier_fields')->value('id');
+        $this->call('PATCH', "/api/dossier-fields/$id", 1, ['data' => ['type' => 'dossier-fields', 'id' => (string) $id, 'attributes' => ['visibility' => 'owner']]]);
+        $this->assertFalse($has());
+
+        // And when the admin hides the module that shows it.
+        $this->call('PATCH', "/api/dossier-fields/$id", 1, ['data' => ['type' => 'dossier-fields', 'id' => (string) $id, 'attributes' => ['visibility' => 'everyone']]]);
+        $this->assertTrue($has());
+        $this->layout(['hidden' => ['fields']]);
+        $this->assertFalse($has());
     }
 
     /** One discussion whose posts are by these users, one post each. */

@@ -69,6 +69,30 @@ class Layout
         return $this->pick($this->zones()['post']);
     }
 
+    /** @return list<string> the keys of fields placed on their own or in a section (they show even with "fields" hidden) */
+    public function placedFields(): array
+    {
+        return self::placedIn($this->zones());
+    }
+
+    /**
+     * @param array<string, mixed> $zones a cleaned layout
+     * @return list<string>
+     */
+    public static function placedIn(array $zones): array
+    {
+        $keys = [];
+        foreach ([...$zones['main'], ...$zones['sidebar']] as $item) {
+            if (is_array($item)) {
+                array_push($keys, ...$item['fields']);
+            } elseif (str_starts_with($item, 'field:')) {
+                $keys[] = substr($item, 6);
+            }
+        }
+
+        return $keys;
+    }
+
     /** @return list<string> the ids of the main column's items, as a member's own order names them */
     public function mainIds(): array
     {

@@ -30,6 +30,7 @@ use Flarum\Foundation\Paths;
 use Flarum\Http\UrlGenerator;
 use Flarum\Post\Event\Saving as PostSaving;
 use Flarum\Search\Database\DatabaseSearchDriver;
+use Flarum\Settings\Event\Saved as SettingsSaved;
 use Flarum\Settings\Event\Saving as SettingsSaving;
 use Flarum\User\Event\Deleting;
 use Flarum\User\Event\Saving as UserSaving;
@@ -117,7 +118,8 @@ return [
         ->listen(PostSaving::class, RequiredFields::class)
         ->listen(DiscussionSaving::class, RequiredFields::class)
         ->listen(UserSaving::class, SignupRequired::class)
-        ->listen(SettingsSaving::class, SaveLayout::class),
+        ->listen(SettingsSaving::class, SaveLayout::class)
+        ->listen(SettingsSaved::class, [SaveLayout::class, 'saved']),
 
     // The admin's custom profile fields (admins only; members get theirs with the dossier).
     new Extend\ApiResource(Api\Resource\FieldResource::class),

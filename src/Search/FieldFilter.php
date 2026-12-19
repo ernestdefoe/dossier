@@ -75,10 +75,11 @@ class FieldFilter implements FilterInterface
                 [, , $op, $operand] = $match;
 
                 match ($field->type) {
-                    'dropdown' => $sub->where('dossier_values.value_text', $op === ':' ? $operand : "\0"),
-                    'multi' => $sub->whereExists(fn (Builder $c) => $c->select('value_id')->from(Value::CHOICES)
+                    // An option is named with ":"; any other operator on an option matches nothing.
+                    'dropdown' => $op === ':' ? $sub->where('dossier_values.value_text', $operand) : $sub->whereIn('dossier_values.id', []),
+                    'multi' => $op === ':' ? $sub->whereExists(fn (Builder $c) => $c->select('value_id')->from(Value::CHOICES)
                         ->whereColumn(Value::CHOICES.'.value_id', 'dossier_values.id')
-                        ->where(Value::CHOICES.'.option_key', $op === ':' ? $operand : "\0")),
+                        ->where(Value::CHOICES.'.option_key', $operand)) : $sub->whereIn('dossier_values.id', []),
                     'checkbox' => $sub->where('dossier_values.value_num', '>', 0),
                     'number' => is_numeric($operand)
                         ? $sub->where('dossier_values.value_num', ['>=' => '>=', '<=' => '<=', '=' => '=', ':' => '='][$op], (float) $operand)

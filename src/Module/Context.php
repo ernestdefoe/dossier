@@ -34,10 +34,15 @@ final class Context
         $this->dossier = Dossier::query()->find($owner->id) ?? new Dossier();
     }
 
-    /** Whether the layout shows this module and the member's choice lets the viewer see it. */
+    /**
+     * Whether the layout shows this module and the member's choice lets the viewer see it. The custom
+     * fields count as shown while any of them has a place of its own, even with "fields" hidden.
+     */
     public function sees(string $module): bool
     {
-        return $this->layout->shown($module) && Visibility::allows($this->dossier->visibilityOf($module), $this->actor, $this->owner);
+        $shown = $this->layout->shown($module) || ($module === 'fields' && $this->layout->placedFields());
+
+        return $shown && Visibility::allows($this->dossier->visibilityOf($module), $this->actor, $this->owner);
     }
 
     /**

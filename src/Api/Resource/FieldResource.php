@@ -13,7 +13,9 @@ use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;
 use Flarum\Api\Sort\SortColumn;
+use ErnestDefoe\Dossier\Job\RecomputeReach;
 use Flarum\Group\Group;
+use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\Eloquent\Builder;
 use Laminas\Diactoros\Response\EmptyResponse;
 use Tobyz\JsonApiServer\Context as OriginalContext;
@@ -28,7 +30,7 @@ use Tobyz\JsonApiServer\Context as OriginalContext;
  */
 class FieldResource extends AbstractDatabaseResource
 {
-    public function __construct(private readonly Fields $fields, private readonly FieldTypes $types, private readonly Input $input)
+    public function __construct(private readonly Fields $fields, private readonly FieldTypes $types, private readonly Input $input, private readonly Queue $queue)
     {
     }
 
@@ -110,7 +112,13 @@ class FieldResource extends AbstractDatabaseResource
 
     public function saved(object $model, OriginalContext $context): ?object
     {
+        /** @var Field $model */
         $this->fields->forget();
+
+        // Who may see answers changed: whether each dossier has something to show is worked out again.
+        if (! $model->wasRecentlyCreated && $model->wasChanged(['visibility', 'member_may_narrow', 'group_ids'])) {
+            $this->queue->push(new RecomputeReach());
+        }
 
         return $model;
     }
@@ -127,6 +135,7 @@ class FieldResource extends AbstractDatabaseResource
     public function deleted(object $model, OriginalContext $context): void
     {
         $this->fields->forget();
+        $this->queue->push(new RecomputeReach());
     }
 
     public function fields(): array

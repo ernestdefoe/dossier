@@ -56,12 +56,6 @@ class UpdateDossier extends Controller
             }
         }
 
-        // Custom field answers ({key: value}) and the member's narrower levels ({key: level}): all checked
-        // before anything is stored, so a field the actor may not edit refuses the whole save.
-        if (isset($body['fields']) || isset($body['fieldVisibility'])) {
-            $this->fieldValues->save($owner, $actor, is_array($body['fields'] ?? null) ? $body['fields'] : [], is_array($body['fieldVisibility'] ?? null) ? $body['fieldVisibility'] : []);
-        }
-
         // The member's own order of the main column, when the admin lets members reorder: the admin's items only, each once.
         if (array_key_exists('order', $body)) {
             if (! $this->layout->zones()['memberReorder']) {
@@ -72,6 +66,12 @@ class UpdateDossier extends Controller
                 $this->input->fail('order', 'invalid_order');
             }
             $changes['layout'] = $order ?: null;
+        }
+
+        // Custom field answers ({key: value}) and the member's narrower levels ({key: level}): all checked
+        // before anything is stored, so a field the actor may not edit refuses the whole save.
+        if (isset($body['fields']) || isset($body['fieldVisibility'])) {
+            $this->fieldValues->save($owner, $actor, is_array($body['fields'] ?? null) ? $body['fields'] : [], is_array($body['fieldVisibility'] ?? null) ? $body['fieldVisibility'] : []);
         }
 
         foreach ($changes as $key => $value) {
