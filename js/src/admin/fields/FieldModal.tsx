@@ -24,6 +24,8 @@ const BLANK: FieldAttributes = {
   editBy: 'owner',
   groupIds: [],
   required: 'none',
+  onSignup: false,
+  searchable: false,
 };
 
 /**
@@ -156,6 +158,22 @@ export default class FieldModal extends KitFormModal<FieldModalAttrs> {
         <FormRow label={t('fields.modal.narrow')}>
           <Switch state={v.memberMayNarrow} onchange={(on: boolean) => (v.memberMayNarrow = on)}>
             {t('fields.modal.narrow_label')}
+          </Switch>
+        </FormRow>
+      </div>,
+      <div className="DossierFieldModal-pair">
+        <FormRow label={t('fields.modal.signup')} help={t('fields.modal.signup_help')}>
+          <Switch state={v.onSignup} disabled={v.editBy === 'staff' || v.groupIds.length > 0} onchange={(on: boolean) => (v.onSignup = on)}>
+            {t('fields.modal.signup_label')}
+          </Switch>
+        </FormRow>
+        <FormRow label={t('fields.modal.searchable')} help={t('fields.modal.searchable_help')}>
+          <Switch
+            state={v.searchable}
+            disabled={!['dropdown', 'multi', 'number', 'checkbox'].includes(v.type)}
+            onchange={(on: boolean) => (v.searchable = on)}
+          >
+            {t('fields.modal.searchable_label')}
           </Switch>
         </FormRow>
       </div>,

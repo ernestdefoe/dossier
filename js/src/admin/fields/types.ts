@@ -35,6 +35,8 @@ export interface FieldAttributes {
   editBy: 'owner' | 'staff';
   groupIds: number[];
   required: (typeof REQUIRED)[number];
+  onSignup: boolean;
+  searchable: boolean;
   position?: number;
   answerCount?: number;
 }

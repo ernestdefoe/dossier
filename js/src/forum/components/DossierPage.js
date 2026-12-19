@@ -13,11 +13,11 @@ import Timeline from './Timeline';
 import { monthLabel, LEVELS } from '../dates';
 
 const SECTIONS = ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to', 'fields'];
-/** The admin's layout: the main column, then the sidebar; a module the admin hid is in neither. */
-const layout = () => {
-  const zones = app.forum.attribute('dossierLayout');
-  return zones ? [...zones.main, ...zones.sidebar] : SECTIONS;
-};
+/** The admin's layout: the main column and the sidebar; a module the admin hid is in neither. */
+const layout = () => app.forum.attribute('dossierLayout') || { main: SECTIONS, sidebar: [], memberReorder: false };
+
+/** An item's id: a module key, "field:key", or a section's id. */
+const itemId = (item) => (typeof item === 'string' ? item : item.section);
 const LINKED = { projects: 'projects.none', series: 'series.none', builds: 'builds.none' };
 
 /** Anthology lets the admin call a series a novel, a story or a book; Dossier's strings follow. */
@@ -132,17 +132,118 @@ export default class DossierPage extends UserPage {
             <p className="DossierPage-message">{t('page.empty')}</p>
           )
         ) : (
-          layout()
-            .map((section) => this.section(section))
-            .filter(Boolean)
+          this.zones()
         )}
       </div>
     );
   }
 
-  section(key) {
+  /**
+   * The main column (in the member's own order, when the admin lets members reorder) and the sidebar,
+   * which follows the main column on a narrow screen.
+   */
+  zones() {
+    const zones = layout();
     const d = this.dossier;
-    const data = key === 'open_to' ? d.openTo : d[key];
+    let main = zones.main.slice();
+
+    if (zones.memberReorder && d.order) {
+      const rank = (item) => (d.order.includes(itemId(item)) ? d.order.indexOf(itemId(item)) : d.order.length + main.indexOf(item));
+      main.sort((a, b) => rank(a) - rank(b));
+    }
+
+    // Fields placed on their own or in a section; "fields" shows the rest.
+    this.placed = [];
+    for (const item of [...zones.main, ...zones.sidebar]) {
+      if (typeof item !== 'string') this.placed.push(...item.fields);
+      else if (item.startsWith('field:')) this.placed.push(item.slice(6));
+    }
+
+    const reorder = zones.memberReorder && this.editing ? main.map(itemId) : null;
+    const render = (item, index) => this.item(item, reorder ? { order: reorder, index } : null);
+    const side = zones.sidebar.map((item) => render(item)).filter(Boolean);
+
+    return (
+      <div className={'DossierLayout' + (side.length ? ' DossierLayout--sidebar' : '')}>
+        <div className="DossierLayout-main">{main.map(render).filter(Boolean)}</div>
+        {side.length ? <aside className="DossierLayout-side">{side}</aside> : null}
+      </div>
+    );
+  }
+
+  /** One layout item: a built-in module, a section of custom fields, or one custom field. */
+  item(item, move) {
+    const answers = this.dossier.fields || [];
+
+    if (typeof item !== 'string') {
+      const fields = item.fields.map((key) => answers.find((f) => f.key === key)).filter(Boolean);
+      return this.fieldSection(item.section, item.title, fields, move);
+    }
+
+    if (item.startsWith('field:')) {
+      const field = answers.find((f) => f.key === item.slice(6));
+      return field ? this.fieldSection(item, null, [field], move) : null;
+    }
+
+    if (item === 'fields') {
+      const rest = this.dossier.fields ? answers.filter((f) => !this.placed.includes(f.key)) : this.dossier.fields;
+      return this.section('fields', rest, move);
+    }
+
+    return this.section(item, undefined, move);
+  }
+
+  /** A section the admin made (or one field on its own): the answers in it, drawn like the Profile module. */
+  fieldSection(id, heading, fields, move) {
+    const editable = this.editing && (this.dossier.customFields || []).some((field) => field.canEdit);
+    if (!fields.length && !editable) return null;
+
+    return (
+      <section className={'DossierSection DossierSection--fields DossierSection--custom' + (heading ? '' : ' DossierSection--single')} key={id}>
+        {heading || this.editing ? (
+          <header className="DossierSection-header">
+            <h3 className="DossierSection-title">{heading || fields[0]?.name}</h3>
+            {this.editing ? [this.moveControls(move), this.sectionControls('fields')] : null}
+          </header>
+        ) : null}
+        {fields.length ? this.render_fields(fields) : <p className="DossierSection-none">{t('page.section_empty')}</p>}
+      </section>
+    );
+  }
+
+  /** Up and down for the member's own order of the main column, when the admin allows it. */
+  moveControls(move) {
+    if (!move) return null;
+    const { order, index } = move;
+    const swap = (by) => {
+      const next = order.slice();
+      [next[index], next[index + by]] = [next[index + by], next[index]];
+      this.save('PATCH', '', { order: next });
+    };
+
+    return (
+      <div className="DossierSection-move">
+        <Button
+          className="Button Button--icon"
+          icon="fas fa-arrow-up"
+          aria-label={t('page.move_section_up')}
+          disabled={index === 0}
+          onclick={() => swap(-1)}
+        />
+        <Button
+          className="Button Button--icon"
+          icon="fas fa-arrow-down"
+          aria-label={t('page.move_section_down')}
+          disabled={index === order.length - 1}
+          onclick={() => swap(1)}
+        />
+      </div>
+    );
+  }
+
+  section(key, override, move) {
+    const d = this.dossier;
+    const data = override !== undefined ? override : key === 'open_to' ? d.openTo : d[key];
 
     // null: hidden from this viewer, or (projects, series, builds) Projects, Anthology or Garage is not installed.
     if (data === null || data === undefined) {
@@ -159,7 +260,7 @@ export default class DossierPage extends UserPage {
       <section className={`DossierSection DossierSection--${key}`} key={key}>
         <header className="DossierSection-header">
           <h3 className="DossierSection-title">{title(key)}</h3>
-          {this.editing ? this.sectionControls(key) : null}
+          {this.editing ? [this.moveControls(move), this.sectionControls(key)] : null}
         </header>
         {filled ? this[`render_${key}`](data) : <p className="DossierSection-none">{t(LINKED[key] || 'page.section_empty', { noun: noun() })}</p>}
       </section>

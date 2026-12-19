@@ -1012,7 +1012,8 @@
   margin: 0 0 4px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted-color);
+  // The text colour: core's muted grey is under 4.5:1 on the tile in light and dark.
+  color: var(--text-color);
 }
 
 .App .DossierField-icon {
@@ -1046,8 +1047,13 @@
   }
 }
 
+// Links on a tile: the text colour, underlined (the primary colour falls under 3:1 on dark tiles).
 html:not(#x-hi) .App .DossierField-value a {
-  color: var(--primary-color);
+  color: var(--text-color);
+  text-decoration: underline;
+  text-decoration-color: var(--primary-color);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
 
 .App .DossierField-number {
@@ -1175,4 +1181,37 @@ html:not(#x-hi) .App .DossierField-value a {
   display: block;
   max-width: 220px;
   margin-top: 8px;
+}
+
+// ── Layout (2.0): main column + sidebar ─────────────────────────────────────
+// Two columns once there is room for both; on narrower screens the sidebar follows the main column.
+.App .DossierLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 32px;
+}
+
+@media (min-width: 1100px) {
+  .App .DossierLayout--sidebar {
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  }
+}
+
+.App .DossierLayout-main,
+.App .DossierLayout-side {
+  min-width: 0;
+}
+
+// The sidebar's field tiles stack: there is no room for two side by side.
+.App .DossierLayout-side .DossierFields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.App .DossierSection--single .DossierFields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.App .DossierSection-move {
+  display: inline-flex;
+  gap: 4px;
 }

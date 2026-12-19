@@ -42,7 +42,9 @@ return [
     // already answers /u/{username}/dossier (and /posts) with the profile preloaded.
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
-        // No forum.css: the page's styles come with its chunk (less/page.less).
+        // The page's styles come with its chunk (less/page.less); forum.less is only what shows on
+        // every page: custom fields beside names on posts, on the card and on the sign-up form.
+        ->css(__DIR__.'/less/forum.less')
         ->jsDirectory(__DIR__.'/js/dist/forum'),
 
     (new Extend\Frontend('admin'))

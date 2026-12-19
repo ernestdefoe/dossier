@@ -63,6 +63,8 @@ ernestdefoe-dossier:
       cta_text: Show what you do, where you've worked and studied, your skills and languages, and how people can reach you. You choose who sees each part.
       cta_button: Get started
       section_empty: Nothing here yet.
+      move_section_up: Move this section up
+      move_section_down: Move this section down
       add: Add
       edit_section: Edit
       edit_entry: Edit
@@ -86,6 +88,7 @@ ernestdefoe-dossier:
       modal_title: Your profile
       required: (required)
       none_picked: Not set
+      optional: (optional)
       narrow_for: "Who can see your {name}"
       pattern_mismatch: This doesn't have the format this field asks for.
       levels:
@@ -353,6 +356,59 @@ ernestdefoe-dossier:
         domains: Allowed sites
         domains_help: Separate with commas. Leave empty to allow any https:// link.
         save: Save field
+        signup: Sign-up form
+        signup_label: Ask for it when someone signs up
+        signup_help: Not for fields only staff fill in or fields limited to groups (a new member has no groups yet).
+        searchable: Finding members
+        searchable_label: Members can be found by it
+        searchable_help: Dropdowns, multi-selects, numbers and checkboxes only. Only answers the searcher may see are found.
+    layout:
+      heading: Profile layout
+      help: Arrange the dossier. Move items with the arrows or by dragging them; the sidebar sits beside the main column on wide screens and after it on phones.
+      save: Save layout
+      saved: The layout is saved.
+      zone_main: Main column
+      zone_sidebar: Sidebar
+      zone_empty: Nothing here yet.
+      zone_card: User card
+      zone_card_help: Shown on the member's card on their profile.
+      zone_post: Post header
+      zone_post_help: Shown beside the member's name on their posts. Phones show the first one only.
+      count: "{count} of {max}"
+      add_card: Add a field to the card
+      add_post: Add a field to the post header
+      add_section: Add a section
+      new_section: "Section {number}"
+      section_title: Section name
+      section_fields: "Fields in {title}"
+      no_free_fields: Every field already has a place.
+      place_field: Place a field on its own
+      kind_module: Built in
+      kind_field: One field
+      kind_section: "{count, plural, =0 {Section, no fields yet} one {Section, # field} other {Section, # fields}}"
+      move_up: "Move {name} up"
+      move_down: "Move {name} down"
+      to_sidebar: To sidebar
+      to_main: To main column
+      hide: "Hide {name}"
+      show: "Show {name}"
+      remove: "Remove {name}"
+      hidden: Hidden
+      hidden_help: Hidden everywhere. Their data is kept, so showing them again brings it all back.
+      member_reorder: Members may reorder their own main column
+      member_reorder_help: Off, every dossier follows this layout. On, members can move their main column's sections up and down.
+      modules:
+        about: About
+        timeline: Experience and education
+        skills: Skills
+        languages: Languages
+        projects: Projects
+        series: Series
+        builds: Finished builds
+        certificates: Certificates and achievements
+        links: Links
+        open_to: Open to
+        fields: Profile (custom fields not placed elsewhere)
     open_to:
       heading: Open to
       help: The chips members can pick to say what they're open to. Leave a built-in one's name empty to use the translated name. Removing a chip hides it on every dossier.

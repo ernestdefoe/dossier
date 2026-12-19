@@ -4,9 +4,10 @@ import ExtensionPage from 'flarum/admin/components/ExtensionPage';
 import CatalogueEditor from './CatalogueEditor';
 import OpenToEditor from './OpenToEditor';
 import FieldsEditor from './fields/FieldsEditor';
+import LayoutEditor from './fields/LayoutEditor';
 import { t } from './util';
 
-/** Settings, the custom profile fields, the "Open to" chips, the skill catalogue, then permissions. */
+/** Settings, the custom profile fields, the layout, the "Open to" chips, the skill catalogue, then permissions. */
 class DossierPage extends ExtensionPage {
   sections(vnode) {
     const items = super.sections(vnode);
@@ -19,6 +20,15 @@ class DossierPage extends ExtensionPage {
         </div>
       </div>,
       35
+    );
+    items.add(
+      'layout',
+      <div className="ExtensionPage-settings DossierAdmin-section">
+        <div className="container">
+          <LayoutEditor />
+        </div>
+      </div>,
+      34
     );
     items.add(
       'openTo',
