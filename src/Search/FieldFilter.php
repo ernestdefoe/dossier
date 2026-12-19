@@ -60,6 +60,13 @@ class FieldFilter implements FilterInterface
                     ->whereColumn('dossier_values.user_id', 'users.id')
                     ->where('dossier_values.field_id', $field->id);
 
+                // A field limited to groups counts only for its members still in them (their old answer is shown nowhere).
+                if ($field->group_ids) {
+                    $sub->whereExists(fn (Builder $g) => $g->select('group_user.user_id')->from('group_user')
+                        ->whereColumn('group_user.user_id', 'dossier_values.user_id')
+                        ->whereIn('group_user.group_id', $field->group_ids));
+                }
+
                 // An answer its member narrowed below this viewer's level doesn't count.
                 if ($field->member_may_narrow) {
                     $sub->where(fn (Builder $q) => $q->whereNull('dossier_values.visibility')->orWhereIn('dossier_values.visibility', $this->levelsFor($rank)));

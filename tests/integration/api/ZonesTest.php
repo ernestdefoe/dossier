@@ -234,6 +234,15 @@ class ZonesTest extends TestCase
         $this->assertSame([], $find('region:eu'));
         $this->assertSame([], $find('nope:1'));
         $this->assertSame([], $find('setup:x'));
+        // A field limited to a group finds only members still in it.
+        $this->database()->table('groups')->insert(['id' => 10, 'name_singular' => 'Clan', 'name_plural' => 'Clans', 'is_hidden' => 0]);
+        $this->database()->table('group_user')->insert(['user_id' => 3, 'group_id' => 10]);
+        $this->field(['key' => 'clan', 'type' => 'dropdown', 'searchable' => true, 'groupIds' => [10], 'config' => ['options' => [['key' => 'red', 'label' => 'Red']]]]);
+        $this->answer(3, ['clan' => 'red']);
+        $this->assertSame([3], $find('clan:red'));
+        $this->database()->table('group_user')->where('user_id', 3)->where('group_id', 10)->delete();
+        $this->assertSame([], $find('clan:red'));
+
         // squad is for members: a member finds by it; a guest's search can't reach it.
         $this->assertSame([3], $find('squad:1', 4));
 

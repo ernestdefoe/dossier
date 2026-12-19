@@ -172,7 +172,7 @@ class FieldsTest extends TestCase
 
         $this->assertSame(200, $this->answer([
             'platform' => 'o-pc', 'games' => ['drg', 'ow'], 'rank' => 78, 'kd' => '1.456', 'squad' => true,
-            'since' => '2009-06', 'twitch' => 'https://www.twitch.tv/nightowl', 'setup' => "**Bold** and <b>no html</b>\n- one\n- two",
+            'since' => '2009-06', 'twitch' => 'https://www.twitch.tv/nightowl', 'setup' => "**Bold** and <b>no html</b> <img src=x onerror=alert(1)> [bad](javascript:alert(1)) [data](data:text/html,x)\n- one\n- two",
         ])->getStatusCode());
 
         $shown = array_column($this->dossier(null)['fields'], null, 'key');
@@ -187,6 +187,10 @@ class FieldsTest extends TestCase
         $this->assertStringContainsString('<strong>Bold</strong>', $shown['setup']['html']);
         $this->assertStringContainsString('&lt;b&gt;no html&lt;/b&gt;', $shown['setup']['html']);
         $this->assertStringContainsString('<li>one</li>', $shown['setup']['html']);
+        // Nothing runs: no tag but the five allowed, no javascript: or data: link.
+        $this->assertStringNotContainsString('<img', $shown['setup']['html']);
+        $this->assertStringNotContainsString('href="javascript', $shown['setup']['html']);
+        $this->assertStringNotContainsString('href="data', $shown['setup']['html']);
 
         // null clears an answer.
         $this->assertSame(200, $this->answer(['games' => null, 'squad' => false])->getStatusCode());
