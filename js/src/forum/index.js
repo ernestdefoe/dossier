@@ -55,3 +55,5 @@ app.initializers.add('ernestdefoe-dossier', () => {
     }
   });
 });
+
+export { default as extend } from './extend';

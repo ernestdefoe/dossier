@@ -30,13 +30,13 @@ class Settings
 
     public function customSkills(): bool
     {
-        return (bool) $this->settings->get(self::CUSTOM_SKILLS, true);
+        return (bool) $this->settings->get(self::CUSTOM_SKILLS);
     }
 
     /** How many finished builds a member may pin; 0 turns pinning off. */
     public function pinLimit(): int
     {
-        return max(0, min(self::BUILDS_SHOWN, (int) $this->settings->get(self::PINNED_BUILDS, 3)));
+        return max(0, min(self::BUILDS_SHOWN, (int) $this->settings->get(self::PINNED_BUILDS)));
     }
 
     /**
@@ -46,7 +46,7 @@ class Settings
      */
     public function openTo(): array
     {
-        $decoded = json_decode((string) $this->settings->get(self::OPEN_TO, self::OPEN_TO_DEFAULT), true);
+        $decoded = json_decode((string) $this->settings->get(self::OPEN_TO), true);
         $options = [];
 
         foreach (is_array($decoded) ? $decoded : [] as $option) {

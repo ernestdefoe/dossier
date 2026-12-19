@@ -44,7 +44,8 @@ class GarageBuilds extends FinishedBuilds
         ]);
 
         if ($pins) {
-            // CASE id WHEN pin1 THEN 0 WHEN pin2 THEN 1 … ELSE n END: pins first, in their order.
+            // CASE id WHEN pin1 THEN 0 WHEN pin2 THEN 1 … ELSE n END: pins first, in their order. Raw because the
+            // builder has no ordering by a list of values; every value is a binding and the column is wrapped.
             $id = $query->getQuery()->getGrammar()->wrap('garage_builds.id');
             $bindings = [];
             foreach ($pins as $position => $pin) {
