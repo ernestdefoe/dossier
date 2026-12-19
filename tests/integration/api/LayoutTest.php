@@ -85,7 +85,13 @@ class LayoutTest extends TestCase
 
         $this->assertSame(1, $this->database()->table('dossier_entries')->where('user_id', 3)->where('section', 'timeline')->count());
 
+        // The member's tab follows: with their only section hidden, the profile says there is nothing to see.
+        $this->send($this->request('PATCH', '/api/dossiers/3', ['authenticatedAs' => 3, 'json' => []]));
+        $this->assertFalse($this->get('/api/users/3', null)['data']['attributes']['hasDossier']);
+
         $this->layout(null);
+        $this->send($this->request('PATCH', '/api/dossiers/3', ['authenticatedAs' => 3, 'json' => []]));
+        $this->assertTrue($this->get('/api/users/3', null)['data']['attributes']['hasDossier']);
         $this->assertSame('Developer', $this->get('/api/dossiers/3', null)['data']['timeline'][0]['title']);
     }
 }

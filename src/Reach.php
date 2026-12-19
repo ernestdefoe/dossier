@@ -9,12 +9,13 @@ use Flarum\User\User;
 
 /**
  * Keeps users.dossier_reach up to date: the widest visibility of anything
- * filled in (custom field answers included), so a profile can tell whether a
- * viewer would find anything on the dossier without reading it.
+ * filled in and shown (custom field answers included; a module the layout
+ * hides doesn't count), so a profile can tell whether a viewer would find
+ * anything on the dossier without reading it.
  */
 class Reach
 {
-    public function __construct(protected Fields $fields)
+    public function __construct(protected Fields $fields, protected Layout $layout)
     {
     }
 
@@ -24,15 +25,17 @@ class Reach
         $visibility = $dossier ? $dossier->visibilities() : array_fill_keys(Visibility::SECTIONS, Visibility::EVERYONE);
         $ranks = [];
 
-        if ($dossier && ($dossier->headline || $dossier->role || $dossier->bio || $dossier->specializations || $dossier->interests)) {
+        $shown = fn (string $module) => $this->layout->shown($module);
+
+        if ($shown('about') && $dossier && ($dossier->headline || $dossier->role || $dossier->bio || $dossier->specializations || $dossier->interests)) {
             $ranks[] = Visibility::RANK[$visibility['about']];
         }
 
-        if ($dossier && $dossier->open_to) {
+        if ($shown('open_to') && $dossier && $dossier->open_to) {
             $ranks[] = Visibility::RANK[$visibility['open_to']];
         }
 
-        foreach (Entry::query()->where('user_id', $owner->id)->get(['section', 'data']) as $entry) {
+        foreach (Entry::query()->where('user_id', $owner->id)->whereIn('section', array_values(array_filter(Entry::SECTIONS, $shown)) ?: ['-'])->get(['section', 'data']) as $entry) {
             $ranks[] = Visibility::RANK[$entry->section === 'links'
                 ? Visibility::narrower($visibility['links'], Visibility::normalize($entry->data['visibility'] ?? null))
                 : $visibility[$entry->section]];
@@ -41,7 +44,7 @@ class Reach
         if ($this->fields->all()->isNotEmpty()) {
             foreach (Value::query()->where('user_id', $owner->id)->get(['field_id', 'visibility']) as $value) {
                 $field = $this->fields->all()->firstWhere('id', $value->field_id);
-                if ($field) {
+                if ($field && ($shown('fields') || $this->placed($field->key))) {
                     $ranks[] = FieldGate::reach(FieldGate::levelOf($field, $value));
                 }
             }
@@ -55,5 +58,17 @@ class Reach
         }
 
         return $reach;
+    }
+
+    /** Whether the layout puts this field on its own or in a section (so it shows even with "fields" hidden). */
+    private function placed(string $key): bool
+    {
+        foreach ([...$this->layout->zones()['main'], ...$this->layout->zones()['sidebar']] as $item) {
+            if ($item === "field:$key" || (is_array($item) && in_array($key, $item['fields'], true))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
