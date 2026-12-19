@@ -25,7 +25,7 @@
   .@{p}-ListRow-lead {
     flex: none;
     display: flex;
-    color: var(--muted-color);
+    color: color-mix(in srgb, var(--muted-color) 80%, var(--text-color));
 
     .Avatar {
       --size: 36px;
@@ -60,7 +60,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 13px;
-    color: var(--muted-color);
+    color: color-mix(in srgb, var(--muted-color) 80%, var(--text-color));
   }
 
   .@{p}-ListRow-actions {

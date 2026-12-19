@@ -15,9 +15,12 @@ export default abstract class KitFormModal<Attrs extends IFormModalAttrs = IForm
   abstract fields(): Mithril.Children;
   abstract save(): Promise<unknown>;
 
-  /** The submit button's label. */
+  /**
+   * The submit button's label: "Save Changes". Not core.ref.save_changes: core.ref.* keys are resolved when the
+   * locale compiles and never reach the browser, so the button showed the raw key (Dossier, kit 1.0.4).
+   */
   submitLabel(): Mithril.Children {
-    return app.translator.trans('core.ref.save_changes');
+    return app.translator.trans('core.lib.edit_user.submit_button');
   }
 
   content() {

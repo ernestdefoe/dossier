@@ -36,6 +36,11 @@
     }
   }
 
+  // Core's .helpText is its muted colour, 4.22:1 on white with core's default palette.
+  .@{p}-FormRow .helpText {
+    color: color-mix(in srgb, var(--muted-color) 80%, var(--text-color));
+  }
+
   .@{p}-FormRow.has-error .FormControl {
     border-color: var(--validation-error-color, var(--control-danger-bg));
   }
@@ -44,7 +49,7 @@
     margin-top: 6px;
     font-size: 13px;
     font-weight: 600;
-    // Core's validation red is 4.49:1 on white: pulled 15% toward the text colour, it passes in light and dark.
-    color: color-mix(in srgb, var(--validation-error-color, var(--control-danger-color)) 85%, var(--text-color));
+    // Core's validation red is 4.49:1 on white: pulled 25% toward the text colour it passes in light and dark, core's default palette included (85% measured 4.49 in dark).
+    color: color-mix(in srgb, var(--validation-error-color, var(--control-danger-color)) 75%, var(--text-color));
   }
 }

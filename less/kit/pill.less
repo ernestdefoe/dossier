@@ -37,12 +37,12 @@
 
   html:not(#x-hi) .@{p}-Pill-neutral {
     background: var(--control-bg);
-    color: var(--control-color);
+    color: color-mix(in srgb, var(--control-color) 80%, var(--text-color));
   }
 
   html:not(#x-hi) .@{p}-Pill-primary {
     background: var(--body-bg);
-    color: var(--control-color);
+    color: color-mix(in srgb, var(--control-color) 80%, var(--text-color));
     border-color: var(--primary-color);
   }
 
@@ -69,7 +69,7 @@
 
   html:not(#x-hi) .@{p}-Pill-muted {
     background: transparent;
-    color: var(--muted-color);
+    color: color-mix(in srgb, var(--muted-color) 80%, var(--text-color));
     border-color: var(--muted-more-color);
     border-style: dashed;
   }
@@ -85,7 +85,7 @@
     // Pressed: the neutral pair turned over, readable in light and dark (core's primary-button
     // pair measured 2.5:1 in dark mode).
     &.is-active {
-      background: var(--control-color);
+      background: color-mix(in srgb, var(--control-color) 80%, var(--text-color));
       color: var(--body-bg);
       border-color: transparent;
     }
