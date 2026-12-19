@@ -4,10 +4,13 @@ import LinkButton from 'flarum/common/components/LinkButton';
 import { t, showsTab } from './util';
 import LandingResolver from './landing';
 import zones from './zones';
+import directory from './directory';
 
 app.initializers.add('ernestdefoe-dossier', () => {
   // Custom fields on posts, the card and the sign-up form.
   zones();
+  // With fof/user-directory: find members by profile fields.
+  directory();
 
   // "Open profiles on Dossier": the bare profile address decides between the
   // dossier and the posts, and the posts move to /u/:username/posts. Core

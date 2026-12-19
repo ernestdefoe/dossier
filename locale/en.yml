@@ -89,6 +89,11 @@ ernestdefoe-dossier:
       required: (required)
       none_picked: Not set
       optional: (optional)
+      directory_filter: Profile fields
+      directory_filter_active: "{count, plural, one {Profile fields (#)} other {Profile fields (#)}}"
+      directory_clear: Clear profile filters
+      directory_yes: "Yes"
+      directory_at_least: "{number} or more"
       narrow_for: "Who can see your {name}"
       pattern_mismatch: This doesn't have the format this field asks for.
       levels:

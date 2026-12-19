@@ -128,6 +128,10 @@ return [
         ->whenExtensionEnabled('flarum-gdpr', fn () => [
             (new \Flarum\Gdpr\Extend\UserData())->addType(Gdpr\DossierData::class),
         ])
+        // fof/user-directory's filter bar offers the searchable custom fields.
+        ->whenExtensionEnabled('fof-user-directory', fn () => [
+            (new Extend\ApiResource(ForumResource::class))->fields(Api\SearchFields::class),
+        ])
         ->whenExtensionEnabled('ernestdefoe-syllabus', fn () => [
             (new Extend\ServiceProvider())->register(Syllabus\SyllabusServiceProvider::class),
         ])
