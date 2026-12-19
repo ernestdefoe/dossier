@@ -3,9 +3,9 @@
 namespace ErnestDefoe\Dossier\Listener;
 
 use ErnestDefoe\Dossier\Input;
+use ErnestDefoe\Dossier\Job\RecomputeReach;
 use ErnestDefoe\Dossier\Layout;
 use Flarum\Foundation\ValidationException;
-use ErnestDefoe\Dossier\Job\RecomputeReach;
 use Flarum\Settings\Event\Saved;
 use Flarum\Settings\Event\Saving;
 use Illuminate\Contracts\Queue\Queue;
