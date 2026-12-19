@@ -5,8 +5,8 @@ import Switch from 'flarum/common/components/Switch';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import saveSettings from 'flarum/admin/utils/saveSettings';
 import Pill from '../../common/kit/Pill';
-import { GLYPHS, type FieldRecord } from './types';
-import { t, api } from '../util';
+import { GLYPHS, loadFields, type FieldRecord } from './types';
+import { t } from '../util';
 
 const KEY = 'ernestdefoe-dossier.layout';
 const MODULES = ['about', 'timeline', 'skills', 'languages', 'projects', 'series', 'builds', 'certificates', 'links', 'open_to', 'fields'];
@@ -54,8 +54,8 @@ export default class LayoutEditor extends Component {
       hidden = [];
     }
     this.layout = JSON.parse(JSON.stringify({ ...cleaned, hidden: hidden.filter((key) => MODULES.includes(key)) }));
-    app.request<{ data: FieldRecord[] }>({ method: 'GET', url: api('/dossier-fields') }).then((response) => {
-      this.fields = response.data;
+    loadFields().then((fields) => {
+      this.fields = fields;
       m.redraw();
     });
   }
@@ -78,47 +78,9 @@ export default class LayoutEditor extends Component {
 
         <div className="DossierLayoutEditor-zones">{(['main', 'sidebar'] as Zone[]).map((zone) => this.zone(zone))}</div>
 
-        <div className="DossierLayoutEditor-add">
-          <Button className="Button" icon="fas fa-layer-group" onclick={() => this.addSection()}>
-            {t('layout.add_section')}
-          </Button>
-          {this.unplaced().length ? (
-            <span className="Select">
-              <select
-                className="Select-input FormControl"
-                aria-label={t('layout.place_field')}
-                value=""
-                onchange={(e: Event) => {
-                  this.change(() => L.main.push(`field:${(e.target as HTMLSelectElement).value}`));
-                }}
-              >
-                <option value="">{t('layout.place_field')}</option>
-                {this.unplaced().map((f) => (
-                  <option value={f.attributes.key}>{f.attributes.name}</option>
-                ))}
-              </select>
-              <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
-            </span>
-          ) : null}
-        </div>
+        {this.addBar()}
 
-        {L.hidden.length ? (
-          <div className="DossierLayoutEditor-hidden">
-            <h4>{t('layout.hidden')}</h4>
-            <p className="helpText">{t('layout.hidden_help')}</p>
-            <div className="DossierLayoutEditor-chips">
-              {L.hidden.map((key) => (
-                <Pill
-                  tone="muted"
-                  icon="fas fa-eye-slash"
-                  onclick={() => this.change(() => ((L.hidden = L.hidden.filter((k) => k !== key)), L.main.push(key)))}
-                >
-                  {t('layout.show', { name: this.label(key) })}
-                </Pill>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        {this.hiddenList()}
 
         <div className="DossierLayoutEditor-zones">
           {this.picker('card', CARD_MAX, CARD_TYPES)}
@@ -133,6 +95,60 @@ export default class LayoutEditor extends Component {
         </div>
       </div>
     );
+  }
+
+  /** "Add a section" and "Place a field on its own". */
+  addBar() {
+    const L = this.layout;
+
+    return (
+      <div className="DossierLayoutEditor-add">
+        <Button className="Button" icon="fas fa-layer-group" onclick={() => this.addSection()}>
+          {t('layout.add_section')}
+        </Button>
+        {this.unplaced().length ? (
+          <span className="Select">
+            <select
+              className="Select-input FormControl"
+              aria-label={t('layout.place_field')}
+              value=""
+              onchange={(e: Event) => {
+                this.change(() => L.main.push(`field:${(e.target as HTMLSelectElement).value}`));
+              }}
+            >
+              <option value="">{t('layout.place_field')}</option>
+              {this.unplaced().map((f) => (
+                <option value={f.attributes.key}>{f.attributes.name}</option>
+              ))}
+            </select>
+            <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
+  /** The hidden modules, each with a Show button. */
+  hiddenList() {
+    const L = this.layout;
+
+    return L.hidden.length ? (
+      <div className="DossierLayoutEditor-hidden">
+        <h4>{t('layout.hidden')}</h4>
+        <p className="helpText">{t('layout.hidden_help')}</p>
+        <div className="DossierLayoutEditor-chips">
+          {L.hidden.map((key) => (
+            <Pill
+              tone="muted"
+              icon="fas fa-eye-slash"
+              onclick={() => this.change(() => ((L.hidden = L.hidden.filter((k) => k !== key)), L.main.push(key)))}
+            >
+              {t('layout.show', { name: this.label(key) })}
+            </Pill>
+          ))}
+        </div>
+      </div>
+    ) : null;
   }
 
   zone(zone: Zone) {
@@ -155,8 +171,6 @@ export default class LayoutEditor extends Component {
   }
 
   row(zone: Zone, item: Item, index: number) {
-    const items = this.layout[zone];
-    const other: Zone = zone === 'main' ? 'sidebar' : 'main';
     const section = typeof item === 'string' ? null : item;
     const field = typeof item === 'string' && item.startsWith('field:') ? this.field(item.slice(6)) : null;
 
@@ -178,59 +192,76 @@ export default class LayoutEditor extends Component {
             ⋮⋮
           </span>
           {field ? <span className={`DossierAdmin-glyph DossierAdmin-glyph--${field.attributes.type}`}>{GLYPHS[field.attributes.type]}</span> : null}
-          <div className="DossierLayoutEditor-name">
-            {section ? (
-              <input
-                className="FormControl"
-                maxlength={60}
-                aria-label={t('layout.section_title')}
-                value={section.title}
-                oninput={(e: InputEvent) => this.change(() => (section.title = (e.target as HTMLInputElement).value))}
-              />
-            ) : (
-              <strong>{this.label(item as string)}</strong>
-            )}
-            <span className="DossierLayoutEditor-kind">
-              {section ? t('layout.kind_section', { count: section.fields.length }) : field ? t('layout.kind_field') : t('layout.kind_module')}
-            </span>
-          </div>
-          <div className="DossierLayoutEditor-actions">
-            <Button
-              className="Button Button--icon"
-              icon="fas fa-arrow-up"
-              aria-label={t('layout.move_up', { name: this.title(item) })}
-              disabled={index === 0}
-              onclick={() => this.moveTo(zone, index, zone, index - 1)}
-            />
-            <Button
-              className="Button Button--icon"
-              icon="fas fa-arrow-down"
-              aria-label={t('layout.move_down', { name: this.title(item) })}
-              disabled={index === items.length - 1}
-              onclick={() => this.moveTo(zone, index, zone, index + 2)}
-            />
-            <Button className="Button" onclick={() => this.moveTo(zone, index, other, this.layout[other].length)}>
-              {t(`layout.to_${other}`)}
-            </Button>
-            {typeof item === 'string' && MODULES.includes(item) ? (
-              <Button
-                className="Button Button--icon"
-                icon="fas fa-eye-slash"
-                aria-label={t('layout.hide', { name: this.title(item) })}
-                onclick={() => this.change(() => (items.splice(index, 1), this.layout.hidden.push(item)))}
-              />
-            ) : (
-              <Button
-                className="Button Button--icon"
-                icon="fas fa-times"
-                aria-label={t('layout.remove', { name: this.title(item) })}
-                onclick={() => this.change(() => items.splice(index, 1))}
-              />
-            )}
-          </div>
+          {this.rowName(item, section, field)}
+          {this.rowActions(zone, item, index)}
         </div>
         {section ? this.sectionFields(section) : null}
       </li>
+    );
+  }
+
+  /** A row's name: a section's editable title, or a module's or field's name, and what kind it is. */
+  rowName(item: Item, section: Section | null, field: FieldRecord | null | undefined) {
+    return (
+      <div className="DossierLayoutEditor-name">
+        {section ? (
+          <input
+            className="FormControl"
+            maxlength={60}
+            aria-label={t('layout.section_title')}
+            value={section.title}
+            oninput={(e: InputEvent) => this.change(() => (section.title = (e.target as HTMLInputElement).value))}
+          />
+        ) : (
+          <strong>{this.label(item as string)}</strong>
+        )}
+        <span className="DossierLayoutEditor-kind">
+          {section ? t('layout.kind_section', { count: section.fields.length }) : field ? t('layout.kind_field') : t('layout.kind_module')}
+        </span>
+      </div>
+    );
+  }
+
+  /** Up, down, to the other zone, and hide (a built-in) or remove (a field or section). */
+  rowActions(zone: Zone, item: Item, index: number) {
+    const items = this.layout[zone];
+    const other: Zone = zone === 'main' ? 'sidebar' : 'main';
+
+    return (
+      <div className="DossierLayoutEditor-actions">
+        <Button
+          className="Button Button--icon"
+          icon="fas fa-arrow-up"
+          aria-label={t('layout.move_up', { name: this.title(item) })}
+          disabled={index === 0}
+          onclick={() => this.moveTo(zone, index, zone, index - 1)}
+        />
+        <Button
+          className="Button Button--icon"
+          icon="fas fa-arrow-down"
+          aria-label={t('layout.move_down', { name: this.title(item) })}
+          disabled={index === items.length - 1}
+          onclick={() => this.moveTo(zone, index, zone, index + 2)}
+        />
+        <Button className="Button" onclick={() => this.moveTo(zone, index, other, this.layout[other].length)}>
+          {t(`layout.to_${other}`)}
+        </Button>
+        {typeof item === 'string' && MODULES.includes(item) ? (
+          <Button
+            className="Button Button--icon"
+            icon="fas fa-eye-slash"
+            aria-label={t('layout.hide', { name: this.title(item) })}
+            onclick={() => this.change(() => (items.splice(index, 1), this.layout.hidden.push(item)))}
+          />
+        ) : (
+          <Button
+            className="Button Button--icon"
+            icon="fas fa-times"
+            aria-label={t('layout.remove', { name: this.title(item) })}
+            onclick={() => this.change(() => items.splice(index, 1))}
+          />
+        )}
+      </div>
     );
   }
 
@@ -273,32 +304,7 @@ export default class LayoutEditor extends Component {
           {t(`layout.zone_${zone}`)} <span className="DossierLayoutEditor-count">{t('layout.count', { count: keys.length, max })}</span>
         </h4>
         <p className="helpText">{t(`layout.zone_${zone}_help`)}</p>
-        <ol className="DossierLayoutEditor-items">
-          {keys.map((key, index) => (
-            <li key={key} className="DossierLayoutEditor-item">
-              <div className="DossierLayoutEditor-itemHead">
-                <div className="DossierLayoutEditor-name">
-                  <strong>{this.field(key)?.attributes.name || key}</strong>
-                </div>
-                <div className="DossierLayoutEditor-actions">
-                  <Button
-                    className="Button Button--icon"
-                    icon="fas fa-arrow-up"
-                    aria-label={t('layout.move_up', { name: this.field(key)?.attributes.name || key })}
-                    disabled={index === 0}
-                    onclick={() => this.change(() => keys.splice(index - 1, 0, ...keys.splice(index, 1)))}
-                  />
-                  <Button
-                    className="Button Button--icon"
-                    icon="fas fa-times"
-                    aria-label={t('layout.remove', { name: this.field(key)?.attributes.name || key })}
-                    onclick={() => this.change(() => keys.splice(index, 1))}
-                  />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <ol className="DossierLayoutEditor-items">{keys.map((key, index) => this.pickerRow(keys, key, index))}</ol>
         {keys.length < max && choices.length ? (
           <span className="Select">
             <select
@@ -316,6 +322,34 @@ export default class LayoutEditor extends Component {
           </span>
         ) : null}
       </div>
+    );
+  }
+
+  /** One field in the card or post-header zone: up, and remove. */
+  pickerRow(keys: string[], key: string, index: number) {
+    return (
+      <li key={key} className="DossierLayoutEditor-item">
+        <div className="DossierLayoutEditor-itemHead">
+          <div className="DossierLayoutEditor-name">
+            <strong>{this.field(key)?.attributes.name || key}</strong>
+          </div>
+          <div className="DossierLayoutEditor-actions">
+            <Button
+              className="Button Button--icon"
+              icon="fas fa-arrow-up"
+              aria-label={t('layout.move_up', { name: this.field(key)?.attributes.name || key })}
+              disabled={index === 0}
+              onclick={() => this.change(() => keys.splice(index - 1, 0, ...keys.splice(index, 1)))}
+            />
+            <Button
+              className="Button Button--icon"
+              icon="fas fa-times"
+              aria-label={t('layout.remove', { name: this.field(key)?.attributes.name || key })}
+              onclick={() => this.change(() => keys.splice(index, 1))}
+            />
+          </div>
+        </div>
+      </li>
     );
   }
 

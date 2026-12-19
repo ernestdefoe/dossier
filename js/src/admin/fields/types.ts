@@ -1,3 +1,6 @@
+import app from 'flarum/admin/app';
+import type DossierField from './DossierField';
+
 /** The custom field types, each with the short glyph its tile shows and its tint. */
 export const TYPES = ['text', 'textarea', 'number', 'dropdown', 'multi', 'checkbox', 'date', 'url'] as const;
 
@@ -44,6 +47,14 @@ export interface FieldAttributes {
 export interface FieldRecord {
   id: string;
   attributes: FieldAttributes;
+  model: DossierField;
+}
+
+/** The admin's fields through the store, in their order. */
+export function loadFields(): Promise<FieldRecord[]> {
+  return app.store
+    .find<DossierField[]>('dossier-fields')
+    .then((fields) => fields.map((model) => ({ id: model.id()!, attributes: model.data.attributes as unknown as FieldAttributes, model })));
 }
 
 /** A field key from its name, as the server takes it: a letter, then letters, digits and _ (2 to 40). */

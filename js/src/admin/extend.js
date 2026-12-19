@@ -1,9 +1,13 @@
-import { Admin } from 'flarum/common/extenders';
+import Extend, { Admin } from 'flarum/common/extenders';
+import DossierField from './fields/DossierField';
 import DossierPage from './DossierPage';
 import { t } from './util';
 
 // Callbacks, not values: this module runs before the app has booted.
 export default [
+  // The admin's custom profile fields (the dossier-fields API resource).
+  new Extend.Store().add('dossier-fields', DossierField),
+
   new Admin()
     .page(DossierPage)
     .setting(() => ({

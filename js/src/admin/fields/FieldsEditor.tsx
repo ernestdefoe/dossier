@@ -6,7 +6,7 @@ import List, { ListRow } from '../../common/kit/List';
 import Pill, { type PillTone } from '../../common/kit/Pill';
 import EmptyState from '../../common/kit/EmptyState';
 import FieldModal from './FieldModal';
-import { GLYPHS, type FieldRecord } from './types';
+import { GLYPHS, loadFields, type FieldRecord } from './types';
 import { t, api } from '../util';
 
 const TONES: Record<string, PillTone> = { everyone: 'success', members: 'primary', staff: 'warning', owner: 'muted' };
@@ -24,8 +24,8 @@ export default class FieldsEditor extends Component {
   }
 
   load() {
-    app.request<{ data: FieldRecord[] }>({ method: 'GET', url: api('/dossier-fields') }).then((response) => {
-      this.fields = response.data;
+    loadFields().then((fields) => {
+      this.fields = fields;
       m.redraw();
     });
   }
@@ -65,40 +65,42 @@ export default class FieldsEditor extends Component {
                 a.groupIds.length ? ` · ${t('fields.groups_only', { count: a.groupIds.length })}` : '',
                 ` · ${t('fields.answers', { count: a.answerCount || 0 })}`,
               ].join('')}
-              actions={[
-                <Pill tone={TONES[a.visibility]}>{t(`fields.levels.${a.visibility}`)}</Pill>,
-                <Button
-                  className="Button Button--icon"
-                  icon="fas fa-arrow-up"
-                  aria-label={t('fields.move_up', { name: a.name })}
-                  disabled={index === 0}
-                  onclick={() => this.move(index, -1)}
-                />,
-                <Button
-                  className="Button Button--icon"
-                  icon="fas fa-arrow-down"
-                  aria-label={t('fields.move_down', { name: a.name })}
-                  disabled={index === fields.length - 1}
-                  onclick={() => this.move(index, 1)}
-                />,
-                <Button
-                  className="Button Button--icon"
-                  icon="fas fa-pen"
-                  aria-label={t('fields.edit', { name: a.name })}
-                  onclick={() => this.edit(field)}
-                />,
-                <Button
-                  className="Button Button--icon"
-                  icon="fas fa-trash-alt"
-                  aria-label={t('fields.delete', { name: a.name })}
-                  onclick={() => this.remove(field)}
-                />,
-              ]}
+              actions={this.actions(field, index, fields.length)}
             />
           );
         })}
       </List>
     );
+  }
+
+  /** The visibility pill, then move, edit and delete. */
+  actions(field: FieldRecord, index: number, count: number) {
+    const a = field.attributes;
+
+    return [
+      <Pill tone={TONES[a.visibility]}>{t(`fields.levels.${a.visibility}`)}</Pill>,
+      <Button
+        className="Button Button--icon"
+        icon="fas fa-arrow-up"
+        aria-label={t('fields.move_up', { name: a.name })}
+        disabled={index === 0}
+        onclick={() => this.move(index, -1)}
+      />,
+      <Button
+        className="Button Button--icon"
+        icon="fas fa-arrow-down"
+        aria-label={t('fields.move_down', { name: a.name })}
+        disabled={index === count - 1}
+        onclick={() => this.move(index, 1)}
+      />,
+      <Button className="Button Button--icon" icon="fas fa-pen" aria-label={t('fields.edit', { name: a.name })} onclick={() => this.edit(field)} />,
+      <Button
+        className="Button Button--icon"
+        icon="fas fa-trash-alt"
+        aria-label={t('fields.delete', { name: a.name })}
+        onclick={() => this.remove(field)}
+      />,
+    ];
   }
 
   empty() {
@@ -135,6 +137,6 @@ export default class FieldsEditor extends Component {
 
     if (!confirm(question)) return;
 
-    app.request({ method: 'DELETE', url: api(`/dossier-fields/${field.id}`) }).then(() => this.load());
+    field.model.delete().then(() => this.load());
   }
 }

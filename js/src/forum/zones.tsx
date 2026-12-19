@@ -29,7 +29,13 @@ const text = (display: string | string[]) => (Array.isArray(display) ? display.j
  * (at most 4) and on the sign-up form. Every answer here was chosen and gated by the server; this only draws it.
  */
 export default function zones() {
-  // The post header: small chips after the name, the first one only on a phone.
+  postHeader();
+  card();
+  signup();
+}
+
+/** The post header: small chips after the name, the first one only on a phone. */
+function postHeader() {
   extend('flarum/forum/components/CommentPost', 'headerItems', function (this: any, items: ItemList<Mithril.Children>) {
     const shown: ShownField[] = this.attrs.post.user()?.attribute?.('dossierPost') || [];
     if (!shown.length) return;
@@ -48,8 +54,10 @@ export default function zones() {
       90
     );
   });
+}
 
-  // The card: one line per field, with its name.
+/** The card: one line per field, with its name. */
+function card() {
   extend('flarum/forum/components/UserCard', 'infoItems', function (this: any, items: ItemList<Mithril.Children>) {
     const shown: ShownField[] = this.attrs.user?.attribute?.('dossierCard') || [];
 
@@ -64,8 +72,10 @@ export default function zones() {
       )
     );
   });
+}
 
-  // The sign-up form: the fields the admin asks for, checked again by the server before the account exists.
+/** The sign-up form: the fields the admin asks for, checked again by the server before the account exists. */
+function signup() {
   extend('flarum/forum/components/SignUpModal', 'oninit', function (this: any) {
     this.dossierAnswers = {};
   });
@@ -76,87 +86,7 @@ export default function zones() {
 
     fields.forEach((field, index) => {
       const id = `dossier-signup-${field.key}`;
-      const c = field.config || {};
-      const set = (value: unknown) => (answers[field.key] = value);
-      const value = answers[field.key];
-      let control: Mithril.Children;
-
-      switch (field.type) {
-        case 'dropdown':
-          control = (
-            <span className="Select">
-              <select
-                id={id}
-                className="Select-input FormControl"
-                required={field.required}
-                value={value ?? ''}
-                onchange={(e: Event) => set((e.target as HTMLSelectElement).value)}
-              >
-                <option value="">{t('fields.none_picked')}</option>
-                {(c.options || []).map((option: { key: string; label: string }) => (
-                  <option value={option.key}>{option.label}</option>
-                ))}
-              </select>
-              <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
-            </span>
-          );
-          break;
-        case 'multi':
-          control = (
-            <div className="DossierSignup-choices" role="group" aria-label={field.name}>
-              {(c.options || []).map((option: { key: string; label: string }) => {
-                const on = (value || []).includes(option.key);
-                return (
-                  <label className="checkbox">
-                    <input
-                      type="checkbox"
-                      checked={on}
-                      onchange={() => set(on ? value.filter((k: string) => k !== option.key) : [...(value || []), option.key])}
-                    />
-                    {option.label}
-                  </label>
-                );
-              })}
-            </div>
-          );
-          break;
-        case 'checkbox':
-          control = (
-            <label className="checkbox">
-              <input id={id} type="checkbox" checked={!!value} onchange={(e: Event) => set((e.target as HTMLInputElement).checked)} />
-              {c.label || field.name}
-            </label>
-          );
-          break;
-        case 'textarea':
-          control = (
-            <textarea
-              id={id}
-              className="FormControl"
-              rows={3}
-              maxlength={c.max || 1000}
-              required={field.required}
-              value={value ?? ''}
-              oninput={(e: InputEvent) => set((e.target as HTMLTextAreaElement).value)}
-            />
-          );
-          break;
-        default:
-          control = (
-            <input
-              id={id}
-              className="FormControl"
-              type={{ number: 'number', date: c.month ? 'month' : 'date', url: 'url' }[field.type as 'number' | 'date' | 'url'] || 'text'}
-              required={field.required}
-              maxlength={field.type === 'text' ? c.max || 100 : undefined}
-              pattern={field.type === 'text' && c.pattern ? c.pattern : undefined}
-              title={c.patternMessage || undefined}
-              placeholder={c.placeholder || ''}
-              value={value ?? ''}
-              oninput={(e: InputEvent) => set((e.target as HTMLInputElement).value)}
-            />
-          );
-      }
+      const control = signupControl(field, id, answers);
 
       items.add(
         `dossier-${field.key}`,
@@ -180,4 +110,98 @@ export default function zones() {
     );
     if (Object.keys(answers).length) data.dossierFields = answers;
   });
+}
+
+/** One sign-up field's control, bound to the form's answers. */
+function signupControl(field: SignupField, id: string, answers: Record<string, any>): Mithril.Children {
+  const c = field.config || {};
+  const set = (value: unknown) => (answers[field.key] = value);
+  const value = answers[field.key];
+
+  switch (field.type) {
+    case 'dropdown':
+      return signupSelect(field, id, value, set);
+    case 'multi':
+      return signupChoices(field, value, set);
+    case 'checkbox':
+      return (
+        <label className="checkbox">
+          <input id={id} type="checkbox" checked={!!value} onchange={(e: Event) => set((e.target as HTMLInputElement).checked)} />
+          {c.label || field.name}
+        </label>
+      );
+    case 'textarea':
+      return (
+        <textarea
+          id={id}
+          className="FormControl"
+          rows={3}
+          maxlength={c.max || 1000}
+          required={field.required}
+          value={value ?? ''}
+          oninput={(e: InputEvent) => set((e.target as HTMLTextAreaElement).value)}
+        />
+      );
+    default:
+      return (
+        <input
+          id={id}
+          className="FormControl"
+          type={{ number: 'number', date: c.month ? 'month' : 'date', url: 'url' }[field.type as 'number' | 'date' | 'url'] || 'text'}
+          required={field.required}
+          maxlength={field.type === 'text' ? c.max || 100 : undefined}
+          pattern={field.type === 'text' && c.pattern ? c.pattern : undefined}
+          title={c.patternMessage || undefined}
+          placeholder={c.placeholder || ''}
+          value={value ?? ''}
+          oninput={(e: InputEvent) => set((e.target as HTMLInputElement).value)}
+        />
+      );
+  }
+}
+
+/** A native select on the sign-up form. */
+function signupSelect(field: SignupField, id: string, value: any, set: (value: unknown) => void): Mithril.Children {
+  const c = field.config || {};
+
+  return (
+    <span className="Select">
+      <select
+        id={id}
+        className="Select-input FormControl"
+        required={field.required}
+        value={value ?? ''}
+        onchange={(e: Event) => set((e.target as HTMLSelectElement).value)}
+      >
+        <option value="">{t('fields.none_picked')}</option>
+        {(c.options || []).map((option: { key: string; label: string }) => (
+          <option value={option.key}>{option.label}</option>
+        ))}
+      </select>
+      <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
+    </span>
+  );
+}
+
+/** Tick boxes for a multi-select on the sign-up form. */
+function signupChoices(field: SignupField, value: any, set: (value: unknown) => void): Mithril.Children {
+  const c = field.config || {};
+
+  return (
+    <div className="DossierSignup-choices" role="group" aria-label={field.name}>
+      {(c.options || []).map((option: { key: string; label: string }) => {
+        const on = (value || []).includes(option.key);
+        return (
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={on}
+              onchange={() => set(on ? value.filter((k: string) => k !== option.key) : [...(value || []), option.key])}
+            />
+            {option.label}
+          </label>
+        );
+      })}
+    </div>
+  );
 }

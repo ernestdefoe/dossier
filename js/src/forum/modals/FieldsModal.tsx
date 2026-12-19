@@ -95,16 +95,7 @@ export default class FieldsModal extends KitFormModal<FieldsModalAttrs> {
           </div>
         );
       case 'textarea':
-        return (
-          <textarea
-            id={id}
-            className="FormControl"
-            rows={5}
-            maxlength={c.max || 1000}
-            value={value ?? ''}
-            oninput={(e: InputEvent) => set((e.target as HTMLTextAreaElement).value)}
-          />
-        );
+        return this.textarea(field, id, value, set);
       case 'number':
         return (
           <div className="DossierFieldsModal-prefixed">
@@ -119,41 +110,9 @@ export default class FieldsModal extends KitFormModal<FieldsModalAttrs> {
           </div>
         );
       case 'dropdown':
-        return (
-          <span className="Select">
-            <select
-              id={id}
-              className="Select-input FormControl"
-              value={value ?? ''}
-              onchange={(e: Event) => set((e.target as HTMLSelectElement).value)}
-            >
-              <option value="">{t('fields.none_picked')}</option>
-              {(c.options || []).map((option: { key: string; label: string }) => (
-                <option value={option.key}>{option.label}</option>
-              ))}
-            </select>
-            <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
-          </span>
-        );
+        return this.dropdown(field, id, value, set);
       case 'multi':
-        return (
-          <div className="DossierFieldsModal-choices" role="group" aria-label={field.name}>
-            {(c.options || []).map((option: { key: string; label: string }) => {
-              const on = (value || []).includes(option.key);
-
-              return (
-                <label className={'DossierFieldsModal-choice' + (on ? ' is-on' : '')}>
-                  <input
-                    type="checkbox"
-                    checked={on}
-                    onchange={() => set(on ? value.filter((k: string) => k !== option.key) : [...(value || []), option.key])}
-                  />
-                  {option.label}
-                </label>
-              );
-            })}
-          </div>
-        );
+        return this.choices(field, id, value, set);
       case 'checkbox':
         return (
           <label className="checkbox">
@@ -166,6 +125,60 @@ export default class FieldsModal extends KitFormModal<FieldsModalAttrs> {
       case 'url':
         return input({ type: 'url', inputmode: 'url', maxlength: 255, placeholder: c.domains?.length ? `https://${c.domains[0]}/…` : 'https://' });
     }
+  }
+
+  textarea(field: CustomField, id: string, value: any, set: (value: any) => void) {
+    return (
+      <textarea
+        id={id}
+        className="FormControl"
+        rows={5}
+        maxlength={field.config?.max || 1000}
+        value={value ?? ''}
+        oninput={(e: InputEvent) => set((e.target as HTMLTextAreaElement).value)}
+      />
+    );
+  }
+
+  /** A native select: works with every screen reader and phone picker. */
+  dropdown(field: CustomField, id: string, value: any, set: (value: any) => void) {
+    const c = field.config || {};
+
+    return (
+      <span className="Select">
+        <select id={id} className="Select-input FormControl" value={value ?? ''} onchange={(e: Event) => set((e.target as HTMLSelectElement).value)}>
+          <option value="">{t('fields.none_picked')}</option>
+          {(c.options || []).map((option: { key: string; label: string }) => (
+            <option value={option.key}>{option.label}</option>
+          ))}
+        </select>
+        <i aria-hidden="true" className="icon fas fa-sort Select-caret" />
+      </span>
+    );
+  }
+
+  /** Multi-select options as tick boxes, chip-shaped. */
+  choices(field: CustomField, id: string, value: any, set: (value: any) => void) {
+    const c = field.config || {};
+
+    return (
+      <div className="DossierFieldsModal-choices" role="group" aria-label={field.name}>
+        {(c.options || []).map((option: { key: string; label: string }) => {
+          const on = (value || []).includes(option.key);
+
+          return (
+            <label className={'DossierFieldsModal-choice' + (on ? ' is-on' : '')}>
+              <input
+                type="checkbox"
+                checked={on}
+                onchange={() => set(on ? value.filter((k: string) => k !== option.key) : [...(value || []), option.key])}
+              />
+              {option.label}
+            </label>
+          );
+        })}
+      </div>
+    );
   }
 
   /** A member may show their answer to fewer people than the field does, never more. */

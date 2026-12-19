@@ -42,25 +42,7 @@ export default function directory() {
       this.state.refreshParams({ ...params, filter }, 1);
     };
 
-    const choices: Mithril.Children[] = [];
-    fields.forEach((field, index) => {
-      if (index) choices.push(<Separator />);
-      choices.push(<li className="Dropdown-header">{field.name}</li>);
-
-      const option = (term: string, label: string) => (
-        <Button icon={terms[field.key] === term ? 'fas fa-check' : true} active={terms[field.key] === term} onclick={() => pick(field.key, term)}>
-          {label}
-        </Button>
-      );
-
-      if (field.type === 'checkbox') choices.push(option(`${field.key}:1`, field.label || t('fields.directory_yes')));
-      else if (field.type === 'number' && field.min !== null && field.max !== null && field.max > field.min) {
-        for (const share of [0.25, 0.5, 0.75]) {
-          const at = Math.round(field.min + (field.max - field.min) * share);
-          choices.push(option(`${field.key}>=${at}`, t('fields.directory_at_least', { number: at })));
-        }
-      } else for (const o of field.options) choices.push(option(`${field.key}:${o.key}`, o.label));
-    });
+    const choices = menu(fields, terms, pick);
 
     const active = Object.keys(terms).length;
 
@@ -83,4 +65,29 @@ export default function directory() {
       90
     );
   });
+}
+
+/** The menu: per field its name, then one choice per option (or "yes", or a few number thresholds). */
+function menu(fields: SearchField[], terms: Record<string, string>, pick: (key: string, term: string | null) => void): Mithril.Children[] {
+  const choices: Mithril.Children[] = [];
+  fields.forEach((field, index) => {
+    if (index) choices.push(<Separator />);
+    choices.push(<li className="Dropdown-header">{field.name}</li>);
+
+    const option = (term: string, label: string) => (
+      <Button icon={terms[field.key] === term ? 'fas fa-check' : true} active={terms[field.key] === term} onclick={() => pick(field.key, term)}>
+        {label}
+      </Button>
+    );
+
+    if (field.type === 'checkbox') choices.push(option(`${field.key}:1`, field.label || t('fields.directory_yes')));
+    else if (field.type === 'number' && field.min !== null && field.max !== null && field.max > field.min) {
+      for (const share of [0.25, 0.5, 0.75]) {
+        const at = Math.round(field.min + (field.max - field.min) * share);
+        choices.push(option(`${field.key}>=${at}`, t('fields.directory_at_least', { number: at })));
+      }
+    } else for (const o of field.options) choices.push(option(`${field.key}:${o.key}`, o.label));
+  });
+
+  return choices;
 }
