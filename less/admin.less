@@ -69,7 +69,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 4px 3px 10px;
+  padding-block: 3px;
+  padding-inline: 10px 4px;
   border-radius: 999px;
   background: var(--body-bg);
   color: var(--text-color);
@@ -107,7 +108,7 @@
   th,
   td {
     padding: 6px 8px;
-    text-align: left;
+    text-align: start;
     color: var(--text-color);
     border-bottom: 1px solid var(--control-bg);
   }
@@ -277,7 +278,7 @@
   background: var(--body-bg);
   color: var(--text-color);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 
   &.is-active {
@@ -404,7 +405,7 @@
   border: 1px solid var(--control-bg);
 
   &--section {
-    border-left: 4px solid var(--primary-color);
+    border-inline-start: 4px solid var(--primary-color);
   }
 }
 

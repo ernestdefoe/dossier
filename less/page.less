@@ -224,7 +224,7 @@
 
   &--open .icon {
     color: var(--primary-color);
-    margin-right: 4px;
+    margin-inline-end: 4px;
   }
 }
 
@@ -248,7 +248,7 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
-    margin-right: 6px;
+    margin-inline-end: 6px;
     vertical-align: -1px;
     background: var(--dossier-work);
   }
@@ -264,17 +264,17 @@
   &-rail {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     bottom: 0;
     width: var(--dossier-rail);
   }
 
   &-year {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     width: 32px;
     transform: translateY(-50%);
-    text-align: right;
+    text-align: end;
     font-size: 11px;
     line-height: 1;
     color: var(--muted-color);
@@ -283,7 +283,7 @@
     &::after {
       content: '';
       position: absolute;
-      left: 36px;
+      inset-inline-start: 36px;
       top: 50%;
       width: calc(var(--dossier-rail) - 36px);
       border-top: 1px dashed var(--dossier-line);
@@ -304,7 +304,7 @@
   &-links {
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     overflow: visible;
     pointer-events: none;
   }
@@ -323,7 +323,8 @@
   &-cards {
     position: relative;
     list-style: none;
-    margin: 0 0 0 calc(var(--dossier-rail) + 14px);
+    margin-block: 0;
+    margin-inline: calc(var(--dossier-rail) + 14px) 0;
     padding: 0;
     min-width: 0;
   }
@@ -332,21 +333,22 @@
 .App .DossierTimelineCard {
   position: relative;
   margin-bottom: 12px;
-  padding: 10px 12px 10px 14px;
+  padding-block: 10px;
+  padding-inline: 14px 12px;
   border-radius: @radius;
   background: var(--control-bg);
   color: var(--text-color);
-  border-left: 3px solid var(--dossier-work);
+  border-inline-start: 3px solid var(--dossier-work);
   min-width: 0;
   overflow-wrap: anywhere;
 
   &--education {
-    border-left-color: var(--dossier-edu);
+    border-inline-start-color: var(--dossier-edu);
   }
 
   &-dot {
     position: absolute;
-    left: -6px;
+    inset-inline-start: -6px;
     top: 13px;
     width: 9px;
     height: 9px;
@@ -394,8 +396,8 @@
 
 .App .DossierTimeline--ready .DossierTimelineCard {
   position: absolute;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   margin: 0;
 }
 
@@ -584,7 +586,7 @@
 
 // Pinned builds: a small pin before the title.
 .App .DossierBuild-pin {
-  margin-right: 6px;
+  margin-inline-end: 6px;
   font-size: 12px;
   color: var(--muted-color);
 }
@@ -869,7 +871,8 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    padding: 4px 4px 4px 10px;
+    padding-block: 4px;
+    padding-inline: 10px 4px;
     border: 1px solid var(--control-bg-shaded, var(--control-bg));
     border-radius: 6px;
     background: var(--body-bg);
@@ -1214,4 +1217,9 @@ html:not(#x-hi) .App .DossierField-value a {
 .App .DossierSection-move {
   display: inline-flex;
   gap: 4px;
+}
+
+// Right-to-left: the "all" links' arrows point the reading direction.
+.DossierMore:dir(rtl) .fa-arrow-right {
+  transform: scaleX(-1);
 }
